@@ -449,10 +449,21 @@ function feedMeta(meta,lang="es"){
   if(lang==="en")return alert+`<p class="feed-meta">📡 Sources consulted: <strong>${active}</strong>${failed?` · ${failed} unavailable`:""}${time?` · Last update: <strong>${esc(time)}</strong>`:""}</p>`;
   return alert+`<p class="feed-meta">📡 Fuentes consultadas: <strong>${active}</strong>${failed?` · ${failed} sin respuesta`:""}${time?` · Última actualización: <strong>${esc(time)}</strong>`:""}</p>`;
 }
+/* Filtro editorial: Kiki no muestra noticias sobre muertes, asesinatos o violencia mortal (ES/EN).
+   Se aplica al titular y al extracto, ya normalizados (sin tildes, en minúsculas). Añade o quita palabras aquí. */
+const GRIM=new RegExp("\\b(?:"+[
+  "muert[aeo]s?","muri(?:o|eron|endo)","mueren?","muriendo","fallec\\w*","asesin\\w*","homicid\\w*","feminicid\\w*","femicid\\w*","parricid\\w*",
+  "cadaver(?:es)?","sin vida","apunal\\w*","acuchill\\w*","degoll\\w*","estrangul\\w*","ahogad[oa]s?","matan?","mataron","matad[oa]s?","matar","matanza\\w*","mato a",
+  "mortal(?:es)?","letal(?:es)?","suicid\\w*","tiroteo\\w*","masacre\\w*","fusilad[oa]s?","victimas? mortales?","fatalidad\\w*",
+  "dead","deaths?","died","dies","dying","kill(?:s|ed|ing|er|ers|ings?)?","murder\\w*","homicides?","manslaughter","slain","stabb\\w*","shot dead",
+  "fatal\\w*","massacre\\w*","corpses?","bod(?:y|ies) found","found dead","death toll","lethal","drown\\w*","beheaded","strangl\\w*","mass shooting","casualties","fatalities"
+].join("|")+")\\b");
+const grim=a=>GRIM.test(norm(String(a?.title||"")+" "+String(a?.description||"")));
 function clean(list){
   const seen=new Set();
   return (Array.isArray(list)?list:[]).filter(a=>{
     if(!a?.title||!a?.url||!/^https?:\/\//i.test(a.url))return false;
+    if(grim(a))return false;
     const k=norm(a.title).slice(0,70);
     if(seen.has(k))return false;
     seen.add(k);
