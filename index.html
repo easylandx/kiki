@@ -97,6 +97,8 @@ form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
 form input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:12px 15px}
 .actions{display:flex;gap:8px}
 .actions button{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.actions button{padding-left:2px;padding-right:2px}
+#calm[aria-pressed="true"]{font-size:13px}
 #calm[aria-pressed="true"]{background:var(--mint);border-color:#7bbf7a;color:#26502a}
 .go{background:var(--coral);border-color:var(--coral);color:#3a2206;font-weight:600}
 #mic.on{background:var(--mint)}
@@ -237,6 +239,17 @@ footer a{color:var(--vio)}
 @media(max-width:900px){.lang-toggle{padding:2px 3px;gap:3px}.lang-toggle .flag{width:22px;height:14px}}
 @media(max-width:900px){.lang-btn,.install-btn{font-size:10px;padding:3px 7px}.pwa-hint{font-size:11px;border-radius:14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#digiClock{flex:none;background:#000;color:#ffd500;font:700 15px/1 ui-monospace,"Courier New",monospace;font-variant-numeric:tabular-nums;letter-spacing:1px;padding:6px 8px;border-radius:7px;text-decoration:none;text-shadow:0 0 6px #ffd50080}
+@media(min-width:1100px){header{position:relative}#digiClock{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}}
+header #clock{font-size:13px;font-weight:700;color:#3a2233;background:#fff;border:1px solid #d9a9b8;border-radius:999px;padding:5px 10px;max-width:none;overflow:visible}
+header #helpBtn{flex:none;width:32px;height:32px;padding:0;display:grid;place-items:center;border-radius:50%;background:#ffb347;border:1px solid #d98a1f;color:#3a2206;font:800 18px/1 system-ui,sans-serif}
+header .weatherbar{background:#fff;border-color:#d9a9b8}
+header #weatherNow{font-size:14px;font-weight:700;color:#3a2233;white-space:nowrap}
+header #city{font-size:13px;font-weight:600;color:#3a2233}
+@media(max-width:600px){header #clock{font-size:11.5px;padding:5px 6px}header #helpBtn{width:28px;height:28px;font-size:16px}header #weatherNow{font-size:12.5px}header #city{font-size:12px}}
+@media(max-width:600px){header .head-right{gap:4px}header .weatherbar{flex:1;min-width:0;gap:3px}header #city{flex:1;min-width:0;width:100%}}
+@media(max-width:340px){header #paperBtn{font-size:0;padding:4px 8px}header #paperBtn::before{content:"📰";font-size:14px}}
+@media(min-width:601px){header #city{width:84px;min-width:84px}}
 </style>
 </head>
 <body>
@@ -247,10 +260,11 @@ footer a{color:var(--vio)}
     <button type="button" id="uiLang" class="lang-toggle" data-ui="es" title="Switch to English" aria-label="Switch to English"><span class="flag" data-l="es"><svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#AA151B"/><rect y="10" width="60" height="20" fill="#F1BF00"/></svg></span><span class="flag" data-l="en"><svg viewBox="0 0 60 40" aria-hidden="true"><clipPath id="ukc"><path d="M30 20h30v20zv20h-30zh-30v-20zv-20h30z"/></clipPath><rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" clip-path="url(#ukc)" stroke="#C8102E" stroke-width="5"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="13"/><path d="M30 0v40M0 20h60" stroke="#C8102E" stroke-width="8"/></svg></span></button>
     <button type="button" id="installBtn" class="install-btn" hidden title="Instalar Kiki como aplicación">⬇ Instalar app</button>
   </div>
+  <a id="digiClock" href="https://easylandx.github.io/time/" title="Abrir el reloj" aria-label="Reloj digital: abrir EasyLandX Time">--:--:--</a>
   <div class="head-right">
     <button type="button" id="paperBtn" class="paper-btn" title="Ver la portada de Kiki News con las noticias del chat" aria-haspopup="dialog">📰 Portada</button>
     <small id="clock"></small>
-    <button type="button" id="helpBtn" class="help-btn" title="Cómo funciona Kiki" aria-label="Cómo funciona Kiki">❔</button>
+    <button type="button" id="helpBtn" class="help-btn" title="Cómo funciona Kiki" aria-label="Cómo funciona Kiki">?</button>
     <div class="weatherbar" aria-label="Tiempo actual">
       <span id="weatherNow" title="Tiempo actual">🌤️ --°</span>
       <input id="city" title="Escribe una localidad para consultar el tiempo" list="cityList" aria-label="Lugar para el tiempo" value="Madrid" placeholder="Localidad">
@@ -359,8 +373,8 @@ footer a{color:var(--vio)}
     </div>
     <div><h2>Periodo</h2><div class="row" id="times"></div></div>
     <div class="actions">
-      <button type="button" id="calm" aria-pressed="false" title="Oculta las noticias más tensas y deja primero las positivas">🌿 Modo calmado</button>
-      <button type="button" class="go" id="brief" title="Escuchar un resumen de las noticias y el tiempo">▶ Mi resumen del día</button>
+      <button type="button" id="calm" aria-pressed="false" title="Oculta las noticias más tensas y deja primero las positivas">🌿 Calmado</button>
+      <button type="button" class="go" id="brief" title="Escuchar un resumen de las noticias y el tiempo">▶ Resumen</button>
     </div>
   </aside>
 </main>
@@ -422,7 +436,7 @@ const BIND=[
  ["#send","title","Send your question to Kiki"],["#send","text","Send"],
  ["aside>div:nth-child(1) h2","text","Topic"],["aside>div:nth-child(2) h2","text","Country"],["aside>div:nth-child(3) h2","text","Period"],
  ["#country","title","Filter the news by country"],["#country","aria-label","Country"],["#nlang","title","Choose the news language"],["#nlang","aria-label","News language"],
- ["#brief","text","▶ My daily briefing"],["#brief","title","Listen to a summary of the news and the weather"],
+ ["#brief","text","▶ Summary"],["#brief","title","Listen to a summary of the news and the weather"],
  ["#installBtn","text","⬇ Install app"],["#installBtn","title","Install Kiki as an app"],["#iosHintClose","aria-label","Close"]
 ].map(([sel,kind,en])=>{const el=document.querySelector(sel);return{el,kind,en,es:kind==="text"?el.textContent:el.getAttribute(kind)}});
 const HELP_EN=[
@@ -443,7 +457,7 @@ const HELP_ES=[...document.querySelectorAll("#helpPanel li")].map(l=>l.innerHTML
 const HX=[...document.querySelectorAll("#helpPanel [data-en]")].map(e=>({e,es:e.innerHTML,en:e.dataset.en}));
 const OPT_ES={};document.querySelectorAll("#country option,#nlang option").forEach(o=>OPT_ES[o.parentNode.id+"|"+o.value]=o.textContent);
 const META_ES=document.querySelector('meta[name="description"]').content;
-const lab=(box,k,v)=>{const s=Array.isArray(v)?v[0]:v;if(ui!=="en")return s;return box==="topics"?s.split(" ")[0]+" "+TOPICS_EN[k]:(TIMES_EN[k]||s)};
+const lab=(box,k,v)=>{const s=Array.isArray(v)?v[0]:v;if(box==="times")return {"1h":"1hr","24h":"24hr","7d":"7d"}[k];if(ui!=="en")return s;return box==="topics"?s.split(" ")[0]+" "+TOPICS_EN[k]:(TIMES_EN[k]||s)};
 
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safe=u=>/^https?:\/\//i.test(u||"")?u:"#";
@@ -986,14 +1000,14 @@ $("mic").onclick=()=>{if(rec){rec.abort();return}hush();rec=new SR();rec.lang=$(
   rec.onerror=e=>{if(e.error==="not-allowed")$("q").placeholder=tr("micperm")};
   rec.onend=()=>{rec=null;$("mic").classList.remove("on");talking(false);if(final&&!busy){$("q").value="";ask(final)}};
   rec.start();$("mic").classList.add("on");$("state").textContent=tr("listening")};
-const tick=()=>$("clock").textContent=new Date().toLocaleString(ui==="en"?"en-GB":"es-ES",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});tick();setInterval(tick,15000);
+const tick=()=>$("clock").textContent=new Date().toLocaleString(ui==="en"?"en-GB":"es-ES",{weekday:"short",day:"numeric",month:"short"});tick();setInterval(tick,15000);
 refreshWeather($("city").value);setInterval(()=>refreshWeather($("city").value),30*60*1000);
 addEventListener("pagehide",()=>synth?.cancel());
 /* ── modo calmado ── */
 function calmUi(){
   const en=ui==="en",b=$("calm");
   b.setAttribute("aria-pressed",calm?"true":"false");
-  b.textContent=en?(calm?"🌿 Calm mode ✓":"🌿 Calm mode"):(calm?"🌿 Modo calmado ✓":"🌿 Modo calmado");
+  b.textContent=en?(calm?"🌿 Calm ✓":"🌿 Calm"):(calm?"🌿 Calmado ✓":"🌿 Calmado");
   b.title=en?"Hides the more tense stories and puts the positive ones first":"Oculta las noticias más tensas y deja primero las positivas";
 }
 $("calm").onclick=()=>{calm=!calm;store.set("calm",calm?"1":"0");calmUi();mem.clear();feed()};
@@ -1042,6 +1056,9 @@ $("iosHintClose").onclick=()=>{$("iosHint").hidden=true;store.set("iosHintOff","
 applyUi(ui);
 add("bot",tr("welcome"));
 feed();
+</script>
+<script>
+(()=>{const el=document.getElementById("digiClock");const tick=()=>{el.textContent=new Date().toLocaleTimeString("es-ES",{hour12:false,hour:"2-digit",minute:"2-digit",second:"2-digit"});setTimeout(tick,1000-Date.now()%1000)};tick()})();
 </script>
 </body>
 </html>
