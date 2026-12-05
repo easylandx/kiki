@@ -155,8 +155,8 @@ footer a{color:var(--vio)}
 .paper-overlay{position:fixed;inset:0;z-index:30;background:#281622b3;display:flex;justify-content:center;padding:18px}
 .paper-win{position:relative;width:min(1040px,100%);height:100%;display:flex;flex-direction:column;background:#fbf6ea;color:#241a1f;border-radius:10px;overflow:hidden;box-shadow:0 24px 70px #0007}
 .paper-close{position:absolute;right:10px;top:10px;z-index:2;width:34px;height:34px;padding:0;border-radius:50%;background:#fbf6ea;border-color:#241a1f}
-.paper-scroll{overflow-y:auto;padding:22px 28px 30px;container-type:inline-size;font-family:"Source Serif 4",Georgia,serif}
-.paper-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;padding:22px 0 12px;border-bottom:4px double #241a1f}
+.paper-scroll{overflow-y:auto;margin-top:34px;padding:12px 28px 30px;container-type:inline-size;font-family:"Source Serif 4",Georgia,serif}
+.paper-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;padding:8px 0 12px;border-bottom:4px double #241a1f}
 .paper-cat{width:104px;height:104px;border-radius:50%;background:#ffd3da;border:2px solid #241a1f;overflow:hidden}
 .paper-cat svg{width:100%;height:100%;display:block}.paper-cat .ear,.paper-cat .eye{animation:none}
 .paper-head h2{font:900 clamp(34px,9cqw,84px)/1 "Playfair Display",Georgia,serif;letter-spacing:-.02em;text-transform:none;color:#241a1f;margin:0;white-space:nowrap;text-align:center}
@@ -172,9 +172,14 @@ footer a{color:var(--vio)}
 .paper-lead{column-span:all;border-bottom:3px solid #241a1f;padding-bottom:18px;margin-bottom:18px;display:flow-root}
 .paper-lead h3{font-size:clamp(23px,4.4cqw,38px);line-height:1.1}.paper-lead p{font-size:16px}
 .paper-lead .paper-art{width:min(300px,40%);height:200px}
+.paper-save{position:absolute;left:10px;top:10px;z-index:2;height:34px;padding:0 14px;font-size:13px;font-weight:600;border-radius:99px;background:#241a1f;border-color:#241a1f;color:#fff}
+.paper-section{column-span:all;background:#241a1f;color:#fbf6ea;font:600 13px/1.4 "Source Serif 4",Georgia,serif;letter-spacing:.14em;text-transform:uppercase;padding:5px 10px;margin-bottom:16px}
+.shot{position:absolute;inset:54px 0 0;z-index:3;overflow-y:auto;background:#fbf6ea;padding:12px 16px 24px;text-align:center}
+.shot img{display:block;width:100%;max-width:760px;margin:14px auto 0;border:1px solid #241a1f}
+.shot-bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
 .paper-empty{text-align:center;padding:46px 10px;font-size:17px}
 @container(max-width:600px){
- .paper-head{grid-template-columns:auto 1fr;gap:8px 12px;padding-top:30px}
+ .paper-head{grid-template-columns:auto 1fr;gap:8px 12px;padding-top:8px}
  .paper-cat{width:64px;height:64px}.paper-date{font-size:12px}
  .paper-head h2{grid-column:1/-1;grid-row:2;font-size:13cqw}
  .paper-lead .paper-art{width:110px;height:90px}
@@ -211,7 +216,7 @@ footer a{color:var(--vio)}
     <button type="button" id="helpClose" class="help-close" title="Cerrar la ayuda" aria-label="Cerrar">✕</button>
     <h2 id="helpTitle">🐾 Cómo funciona Kiki</h2>
     <ol>
-      <li><strong>Elige un tema</strong> para ver noticias de Mundo, Tecnología, Economía, Ciencia, Cultura o Deportes.</li>
+      <li><strong>Elige un tema</strong> para ver noticias de Mundo, Buenas noticias, Tecnología, Economía, Ciencia, Cultura o Deportes.</li>
       <li><strong>Selecciona país e idioma</strong> para ajustar el origen y el idioma de las noticias.</li>
       <li><strong>Elige el periodo</strong>: 1 hora, 24 horas o 7 días. Kiki buscará noticias de ese intervalo.</li>
       <li><strong>Escucha a Kiki</strong>: activa la voz, repite lo último o pausa la lectura cuando quieras.</li>
@@ -220,7 +225,7 @@ footer a{color:var(--vio)}
       <li><strong>Respuestas con noticias</strong>: Kiki envía a Pollinations AI los titulares y extractos RSS relacionados con tu pregunta. La respuesta se basa en esas fuentes y muestra debajo los medios, fechas, extractos disponibles y enlaces originales.</li>
       <li><strong>Contexto y límites</strong>: Kiki puede resumir y relacionar varias noticias, pero no significa que haya leído los artículos completos. Si las fuentes no contienen la respuesta, debe indicarlo.</li>
       <li><strong>Mi resumen del día</strong> reúne los titulares principales y el tiempo de tu localidad. No necesita Pollinations para leerlos en voz alta.</li>
-      <li><strong>Portada</strong>: pulsa «📰 Portada» para ver todas las noticias del chat maquetadas como el periódico Kiki News.</li>
+      <li><strong>Portada</strong>: pulsa «📰 Portada» para ver todas las noticias del chat maquetadas por secciones como el periódico Kiki News. Con «📷 Guardar imagen» la guardas en PNG.</li>
       <li><strong>Tiempo</strong>: escribe una ciudad o pulsa 📍 para compartir tu ubicación. Solo se usa para consultar el tiempo.</li>
     </ol>
     <p class="help-note">Consejo: pulsa o mantén el cursor sobre los botones para ver una pequeña explicación. Contrasta siempre la información en el medio original.</p>
@@ -229,6 +234,8 @@ footer a{color:var(--vio)}
 <div id="paper" class="paper-overlay" hidden>
   <section class="paper-win" role="dialog" aria-modal="true" aria-labelledby="paperTitle">
     <button type="button" id="paperClose" class="paper-close" title="Cerrar la portada" aria-label="Cerrar">✕</button>
+    <button type="button" id="paperSave" class="paper-save" title="Guardar la portada como imagen PNG">📷 Guardar imagen</button>
+    <div class="shot" id="shot" hidden><div id="shotBody"></div></div>
     <div class="paper-scroll" id="paperScroll">
       <div class="paper-head">
         <div class="paper-cat" id="paperCat"></div>
@@ -307,7 +314,8 @@ const API="https://news.paniaguai.workers.dev"; // Worker Cloudflare: RSS/Atom b
 const MODELS=["openai/gpt-5.4-nano","openai"];
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{return localStorage.getItem("kiki-"+k)??d}catch{return d}},set(k,v){try{localStorage.setItem("kiki-"+k,v)}catch{}}};
-const TOPICS={world:["🌍 Mundo",""],technology:["💻 Tecnología","(technology OR tecnologia)"],business:["📈 Economía","(economy OR economia)"],science:["🔬 Ciencia","(science OR ciencia)"],culture:["🎭 Cultura","(culture OR cultura)"],sports:["⚽ Deportes","(sports OR deportes)"]};
+const TOPICS={world:["🌍 Mundo",""],goodnews:["🌱 Buenas noticias",""],technology:["💻 Tecnología","(technology OR tecnologia)"],business:["📈 Economía","(economy OR economia)"],science:["🔬 Ciencia","(science OR ciencia)"],culture:["🎭 Cultura","(culture OR cultura)"],sports:["⚽ Deportes","(sports OR deportes)"]};
+const TOPICS_EN={world:"World",goodnews:"Good news",technology:"Technology",business:"Business",science:"Science",culture:"Culture",sports:"Sports"};
 const TIMES={"1h":"1 hora","24h":"24 horas","7d":"7 días"};
 let topic=store.get("topic-v2","world"),span=store.get("span","24h"),voiceOn=store.get("voz","1")==="1",busy=false,lastItems=[],history=[];
 if(!TOPICS[topic])topic="world";if(!TIMES[span])span="24h";
@@ -342,8 +350,9 @@ function feedMeta(meta,lang="es"){
   const updated=meta?.fetchedAt?new Date(meta.fetchedAt):null;
   const time=updated&&!isNaN(updated)?updated.toLocaleTimeString(lang==="en"?"en-GB":"es-ES",{hour:"2-digit",minute:"2-digit"}):"";
   if(!active&&!time)return "";
-  if(lang==="en")return `<p class="feed-meta">📡 Sources consulted: <strong>${active}</strong>${failed?` · ${failed} unavailable`:""}${time?` · Last update: <strong>${esc(time)}</strong>`:""}</p>`;
-  return `<p class="feed-meta">📡 Fuentes consultadas: <strong>${active}</strong>${failed?` · ${failed} sin respuesta`:""}${time?` · Última actualización: <strong>${esc(time)}</strong>`:""}</p>`;
+  const alert=failed>feeds.length/2?`<p class="feed-meta">⚠️ ${lang==="en"?"Most sources did not respond. Stories may be missing.":"La mayoría de las fuentes no han respondido. Pueden faltar noticias."}</p>`:"";
+  if(lang==="en")return alert+`<p class="feed-meta">📡 Sources consulted: <strong>${active}</strong>${failed?` · ${failed} unavailable`:""}${time?` · Last update: <strong>${esc(time)}</strong>`:""}</p>`;
+  return alert+`<p class="feed-meta">📡 Fuentes consultadas: <strong>${active}</strong>${failed?` · ${failed} sin respuesta`:""}${time?` · Última actualización: <strong>${esc(time)}</strong>`:""}</p>`;
 }
 function clean(list){
   const seen=new Set();
@@ -363,8 +372,9 @@ function clean(list){
   }));
 }
 async function news(q=""){
+  // Las preguntas se buscan en todas las noticias, no solo en las buenas
   const p={
-    topic,
+    topic:q&&topic==="goodnews"?"world":topic,
     timespan:span,
     limit:"25",
     lang:$("nlang").value||"es"
@@ -375,6 +385,7 @@ async function news(q=""){
   const key=new URLSearchParams(p).toString();
   const hit=mem.get(key);
   if(hit&&Date.now()-hit.at<3*60*1000)return {items:hit.items,fetchedAt:hit.fetchedAt,sources:hit.sources};
+  const tag=list=>list.map(a=>({...a,topic:p.topic}));
 
   let data;
   try{
@@ -383,19 +394,27 @@ async function news(q=""){
   }catch(e){
     let old=null;
     try{old=JSON.parse(store.get("rss-news:n:"+key,"null"))}catch{}
-    if(Array.isArray(old)&&old.length)return {items:clean(old),saved:true,fetchedAt:"",sources:[]};
-    throw new Error("No se han podido cargar las noticias. "+(e.message||"Comprueba el Worker y vuelve a intentarlo."));
+    const list=Array.isArray(old)?old:old?.items;
+    if(Array.isArray(list)&&list.length)return {items:tag(clean(list.map(a=>({...a,source:a.src,published:a.date})))),saved:true,savedAt:old.at||"",fetchedAt:"",sources:[]};
+    const en=p.lang==="en";
+    throw new Error((en?"The news could not be loaded (connection error). ":"No se han podido cargar las noticias (fallo de conexión). ")+(e.message||""));
   }
 
-  const items=clean(data.articles);
+  const items=tag(clean(data.articles));
   const fetchedAt=data.fetchedAt||new Date().toISOString();
   const sources=Array.isArray(data.sources)?data.sources:[];
   if(items.length){
     mem.set(key,{at:Date.now(),items,fetchedAt,sources});
-    store.set("rss-news:n:"+key,JSON.stringify(items));
+    store.set("rss-news:n:"+key,JSON.stringify({at:fetchedAt,items}));
   }
-  return {items,fetchedAt,sources};
+  return {items,fetchedAt,sources,note:data.note||""};
 }
+function savedNote(r,lang){
+  if(!r.saved)return "";
+  const d=r.savedAt?publishedAt(r.savedAt,lang):"";
+  return lang==="en"?`⚠️ Connection error. These are saved headlines${d?" from "+d:" (date unknown)"}, not the latest ones.`:`⚠️ Fallo de conexión. Son titulares guardados${d?" el "+d:" (fecha desconocida)"}, no los de ahora.`;
+}
+const emptyNote=(r,lang)=>r.note||(lang==="en"?"No stories found. Try a wider period or Worldwide.":"No hay noticias. Prueba con un periodo más amplio o con Todo el mundo.");
 
 /* ── el tiempo (Open-Meteo) ── */
 const SKY=c=>c===0?"☀️":c<=3?"⛅":c<=48?"🌫️":c<=67?"🌧️":c<=77?"❄️":c<=86?"🌦️":"⛈️";
@@ -473,7 +492,7 @@ function add(cls,html){const d=document.createElement("div");d.className=cls;d.i
 function cards(items,lang="es"){
   const readLabel=lang==="en"?"🔊 Read aloud":"🔊 Léemela";
   const explainLabel=lang==="en"?"💬 Explain":"💬 Explícamela";
-  return items.map((a,i)=>`<article class="news" data-topic="${topic}"><b>${i+1}</b><div><a href="${esc(safe(a.url))}" target="_blank" rel="noopener">${esc(a.title)}</a><small><strong>${esc(a.src)}</strong> · ${esc(publishedAt(a.date,lang))} · ${esc(when(a.date,lang))}</small>${a.description?`<p class="excerpt">${esc(a.description)}</p>`:""}<a class="original" href="${esc(safe(a.url))}" target="_blank" rel="noopener">${lang==="en"?"Read original ↗":"Leer noticia original ↗"}</a><br><button type="button" class="mini" title="Escuchar esta noticia en voz alta" data-read="${i}">${readLabel}</button><button type="button" class="mini" title="Pedir a Kiki una explicación de esta noticia" data-more="${i}">${explainLabel}</button></div>${/^https:/.test(a.image||"")?`<img src="${esc(a.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</article>`).join("")
+  return items.map((a,i)=>`<article class="news" data-topic="${esc(a.topic||topic)}"><b>${i+1}</b><div><a href="${esc(safe(a.url))}" target="_blank" rel="noopener">${esc(a.title)}</a><small><strong>${esc(a.src)}</strong> · ${esc(publishedAt(a.date,lang))} · ${esc(when(a.date,lang))}</small>${a.description?`<p class="excerpt">${esc(a.description)}</p>`:""}<a class="original" href="${esc(safe(a.url))}" target="_blank" rel="noopener">${lang==="en"?"Read original ↗":"Leer noticia original ↗"}</a><br><button type="button" class="mini" title="Escuchar esta noticia en voz alta" data-read="${i}">${readLabel}</button><button type="button" class="mini" title="Pedir a Kiki una explicación de esta noticia" data-more="${i}">${explainLabel}</button></div>${/^https:/.test(a.image||"")?`<img src="${esc(a.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</article>`).join("")
 }
 function showNews(el,title,items,note,meta=null){
   const lang=$("nlang").value||"es",top=items.slice(0,25);lastItems=top;
@@ -494,14 +513,14 @@ let feedRun=0;
 async function feed(){
   const my=++feedRun;hush();const el=wait();
   const lang=$("nlang").value||"es",place=$("country").selectedOptions[0].text;
-  const topicName=lang==="en"?({world:"World",technology:"Technology",business:"Business",science:"Science",culture:"Culture",sports:"Sports"}[topic]||"News"):TOPICS[topic][0].replace(/^\S+\s/,"");
+  const topicName=lang==="en"?(TOPICS_EN[topic]||"News"):TOPICS[topic][0].replace(/^\S+\s/,"");
   const placeName=lang==="en"?({"España":"Spain","Todo el mundo":"Worldwide","Estados Unidos":"United States","Reino Unido":"United Kingdom","Francia":"France","Alemania":"Germany","Italia":"Italy","México":"Mexico","Argentina":"Argentina","Colombia":"Colombia","Chile":"Chile"}[place]||place):place;
   const periodName=lang==="en"?({"1h":"1 hour","24h":"24 hours","7d":"7 days"}[span]||span):TIMES[span];
   const title=`${topicName} · ${placeName} · ${periodName}`;
   try{
     const r=await news();if(my!==feedRun){el.remove();return}
-    if(!r.items.length)return fail(el,lang==="en"?"Try a wider period or Worldwide.":"Prueba con un periodo más amplio o con Todo el mundo.");
-    showNews(el,title,r.items,r.saved?"Te muestro los últimos titulares guardados.":"",r);talkIdle();
+    if(!r.items.length)return fail(el,emptyNote(r,lang));
+    showNews(el,title,r.items,savedNote(r,lang),r);talkIdle();
   }catch(e){if(my!==feedRun){el.remove();return}fail(el,e.message)}
 }
 const talkIdle=()=>{if(!mouthT)$("state").textContent="Lista para contarte la actualidad"};
@@ -531,19 +550,19 @@ async function ai(q,sources){
   }
   return {answer:"",error:lastError};
 }
-const STOP=new Set("que como cual cuales donde cuando quien para por con sin sobre del las los una uno este esta estos hoy ahora ultimo ultima ultimas ultimos noticia noticias dame dime explicame explica cuentame resume resumen pasa pasando hay mas favor quiero saber actualidad kiki".split(" "));
+const STOP=new Set("que como cual cuales donde cuando quien para por con sin sobre del las los una uno este esta estos hoy ahora ultimo ultima ultimas ultimos noticia noticias dame dime explicame explica cuentame resume resumen pasa pasando hay mas favor quiero saber actualidad kiki de la el en un y o al lo le se su me te mi tu es son fue ha han va si no ya the an of in on is are to for and what about news latest tell today".split(" "));
 async function ask(q,given){
   if(busy)return;setBusy(true);hush();feedRun++;add("me",esc(q));const el=wait();
   try{
     const n=norm(q);
     if(!given&&/\b(el tiempo (en|hoy|manana)|que tiempo|llueve|lluvia|temperatura|nieva)\b/.test(n)){
       const m=q.match(/\ben\s+([\p{L}][\p{L}\s-]+?)\s*[?.!]*$/u);return await showWeather(el,m?m[1]:$("city").value)}
-    let sources=Array.isArray(given)?given:[],saved=false;
+    let sources=Array.isArray(given)?given:[],warning="";
     // La charla normal no depende de que haya noticias RSS coincidentes.
     // Solo buscamos titulares cuando la pregunta trata claramente de actualidad.
     if(!given&&isCurrentNewsQuestion(q)){
-      const words=q.replace(/[^\p{L}\p{N}\s]/gu," ").split(/\s+/).filter(w=>w.length>3&&!STOP.has(norm(w))).slice(0,5).join(" ");
-      try{const r=await news(words);sources=r.items.slice(0,8);saved=r.saved;}
+      const words=q.replace(/[^\p{L}\p{N}\s]/gu," ").split(/\s+/).filter(w=>w.length>1&&!STOP.has(norm(w))).slice(0,5).join(" ");
+      try{const r=await news(words);sources=r.items.slice(0,8);warning=savedNote(r,$("nlang").value||"es");}
       catch(e){
         // Un fallo RSS no debe impedir que Kiki conteste una pregunta general.
         sources=[];
@@ -552,8 +571,8 @@ async function ask(q,given){
     const result=await ai(q,sources);
     if(!result.answer)return fail(el,(langErrorPrefix())+result.error);
     const text=result.answer,lang=$("nlang").value||"es";
-    const sourceHtml=sources.length?`<p><small>${lang==="en"?"Sources used by Kiki:":"Fuentes utilizadas por Kiki:"}</small></p>${sources.slice(0,8).map((s,i)=>`<article class="news" data-topic="${topic}"><b>${i+1}</b><div><a href="${esc(safe(s.url))}" target="_blank" rel="noopener">${esc(s.title)}</a><small><strong>${esc(s.src)}</strong> · ${esc(publishedAt(s.date,lang))} · ${esc(when(s.date,lang))}</small>${s.description?`<p class="excerpt">${esc(s.description)}</p>`:""}<a class="original" href="${esc(safe(s.url))}" target="_blank" rel="noopener">${lang==="en"?"Read original ↗":"Leer noticia original ↗"}</a></div></article>`).join("")}`:"";
-    el.innerHTML=`<p>${esc(text).replace(/\*\*|#/g,"")}</p>${sourceHtml}`;
+    const sourceHtml=sources.length?`<p><small>${lang==="en"?"Sources used by Kiki:":"Fuentes utilizadas por Kiki:"}</small></p>${sources.slice(0,8).map((s,i)=>`<article class="news" data-topic="${esc(s.topic||topic)}"><b>${i+1}</b><div><a href="${esc(safe(s.url))}" target="_blank" rel="noopener">${esc(s.title)}</a><small><strong>${esc(s.src)}</strong> · ${esc(publishedAt(s.date,lang))} · ${esc(when(s.date,lang))}</small>${s.description?`<p class="excerpt">${esc(s.description)}</p>`:""}<a class="original" href="${esc(safe(s.url))}" target="_blank" rel="noopener">${lang==="en"?"Read original ↗":"Leer noticia original ↗"}</a></div></article>`).join("")}`:"";
+    el.innerHTML=`${warning?`<p class="feed-meta">${esc(warning)}</p>`:""}<p>${esc(text).replace(/\*\*|#/g,"")}</p>${sourceHtml}`;
     show(el);say([{t:text.replace(/[*#]|\[\d+\]/g,"")}]);talkIdle();
   }catch(e){fail(el,e.message)}finally{setBusy(false)}
 }
@@ -570,8 +589,10 @@ async function briefing(){
   if(busy)return;setBusy(true);hush();feedRun++;const el=wait();
   try{
     const [n,w]=await Promise.allSettled([news(),weather($("city").value)]);
-    if(n.status!=="fulfilled"||!n.value.items.length)return fail(el,"Los titulares tardan en llegar. Vuelve a probar en un momento.");
-    showNews(el,$("nlang").value==="en"?"Your daily briefing":"Tu resumen del día",n.value.items.slice(0,5),w.status==="fulfilled"&&w.value?w.value.now:"",n.value);
+    if(n.status!=="fulfilled")return fail(el,n.reason.message);
+    const lang=$("nlang").value||"es";
+    if(!n.value.items.length)return fail(el,emptyNote(n.value,lang));
+    showNews(el,$("nlang").value==="en"?"Your daily briefing":"Tu resumen del día",n.value.items.slice(0,5),[savedNote(n.value,lang),w.status==="fulfilled"&&w.value?w.value.now:""].filter(Boolean).join(" "),n.value);
     if(w.status==="fulfilled"&&w.value)say([{t:w.value.now},...lastSpeech]);
     talkIdle();
   }finally{setBusy(false)}
@@ -579,6 +600,7 @@ async function briefing(){
 
 /* ── portada Kiki News ── */
 const ART={
+  goodnews:'<circle cx="62" cy="19" r="9" fill="#ffc933"/><path d="M40 60V34" /><path d="M40 43q-21 3-22-18 21-2 22 18zM40 36q0-20 21-20 0 21-21 20z" fill="#8fbf7f"/><path d="M22 60h40"/>',
   world:'<circle cx="42" cy="36" r="23" fill="#bfe0ea"/><path d="M26 25q10-4 14 3t-3 11q-2 9-8 5t-7-9zM48 40q9-5 15 1-4 12-13 14z" fill="#8fbf7f"/><path d="M19 36h46M42 13q-24 23 0 46q24-23 0-46"/>',
   technology:'<rect x="18" y="17" width="48" height="31" rx="3" fill="#bfe0ea"/><path d="M12 56h60l-6-8H18z" fill="#f3a24f"/><path d="M34 27l-7 6 7 6M50 27l7 6-7 6"/>',
   business:'<path d="M16 58V42h11v16zM36 58V32h11v26zM56 58V22h11v36z" fill="#f3a24f"/><path d="M12 58h60M16 31l20-13 10 6 20-13M57 11h9v9"/>',
@@ -611,6 +633,12 @@ function paperItem(a,i){
   el.insertBefore(art,el.querySelector("p")||null);
   return el;
 }
+function sections(list,en){
+  return Object.keys(TOPICS).map(k=>({
+    name:en?TOPICS_EN[k]:TOPICS[k][0].replace(/^\S+\s/,""),
+    items:list.filter(a=>(TOPICS[a.topic]?a.topic:"world")===k)
+  })).filter(s=>s.items.length);
+}
 function openPaper(){
   const en=$("nlang").value==="en",loc=en?"en-GB":"es-ES",now=new Date(),list=chatNews();
   const cat=document.querySelector("#host .stage svg").cloneNode(true);
@@ -623,15 +651,146 @@ function openPaper(){
   $("paperStrip").innerHTML=`<span>${en?"Your news cat":"Tu gata de las noticias"}</span><span>${esc($("city").value)} · ${esc(weatherText)}</span><span>${list.length} ${en?(list.length===1?"story":"stories"):(list.length===1?"noticia":"noticias")}</span>`;
   const body=$("paperBody");
   body.className=list.length?"paper-grid":"paper-empty";
-  if(list.length)body.replaceChildren(...list.map(paperItem));
+  if(list.length){
+    let n=0;
+    body.replaceChildren(...sections(list,en).flatMap(sec=>{
+      const h=document.createElement("h4");h.className="paper-section";h.textContent=sec.name;
+      return [h,...sec.items.map(a=>paperItem(a,n++))];
+    }));
+  }
   else body.textContent=en?"No stories in the chat yet. Pick a topic and open the front page again.":"Todavía no hay noticias en el chat. Elige un tema y vuelve a abrir la portada.";
+  $("paperSave").hidden=!list.length;$("paperSave").textContent=en?"📷 Save image":"📷 Guardar imagen";closeShot();
   $("paper").hidden=false;$("paperScroll").scrollTop=0;$("paperClose").focus();
 }
-function closePaper(){$("paper").hidden=true;$("paperBtn").focus()}
+function closePaper(){closeShot();$("paper").hidden=true;$("paperBtn").focus()}
 $("paperBtn").onclick=openPaper;
 $("paperClose").onclick=closePaper;
 $("paper").onclick=e=>{if(e.target===$("paper"))closePaper()};
-addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("paper").hidden)closePaper()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("paper").hidden)$("shot").hidden?closePaper():closeShot()});
+
+/* ── guardar la portada como PNG (dibujada en canvas) ── */
+const loadImg=(src,ms=7000)=>new Promise(ok=>{const i=new Image(),t=setTimeout(()=>ok(null),ms);i.crossOrigin="anonymous";i.referrerPolicy="no-referrer";i.onload=()=>{clearTimeout(t);ok(i)};i.onerror=()=>{clearTimeout(t);ok(null)};i.src=src});
+const svgImg=el=>{el.setAttribute("xmlns","http://www.w3.org/2000/svg");el.setAttribute("width","480");el.setAttribute("height",el.classList.contains("paper-art")?"411":"480");return loadImg("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(el)))};
+/* foto del medio: directa, a través del Worker o, si no, la ilustración */
+async function photo(a){
+  if(/^https:/.test(a.image)){
+    const direct=await loadImg(a.image,4000);if(direct)return direct;
+    const proxied=await loadImg(API+"/img?url="+encodeURIComponent(a.image));if(proxied)return proxied;
+  }
+  return svgImg(artwork(a.topic));
+}
+function wrap(ctx,text,font,widthAt,max=99){
+  ctx.font=font;const lines=[];let line="";
+  for(let word of String(text).split(/\s+/).filter(Boolean)){
+    while(true){
+      const test=line?line+" "+word:word,w=widthAt(lines.length);
+      if(ctx.measureText(test).width<=w){line=test;break}
+      if(line){lines.push(line);line="";continue}
+      let n=word.length-1;while(n>1&&ctx.measureText(word.slice(0,n)).width>w)n--;
+      lines.push(word.slice(0,n));word=word.slice(n);
+    }
+  }
+  if(line)lines.push(line);
+  if(lines.length>max){lines.length=max;lines[max-1]=lines[max-1].replace(/\s*\S*$/,"")+"…"}
+  return lines;
+}
+function cover(ctx,img,x,y,w,h){
+  ctx.fillStyle="#f1e8d6";ctx.fillRect(x,y,w,h);
+  if(img){const k=Math.max(w/img.width,h/img.height),sw=w/k,sh=h/k;ctx.drawImage(img,(img.width-sw)/2,(img.height-sh)/2,sw,sh,x,y,w,h)}
+  ctx.strokeStyle="#241a1f";ctx.lineWidth=1.5;ctx.strokeRect(x,y,w,h);
+}
+async function renderPaper(mobile){
+  const en=$("nlang").value==="en",list=chatNews();
+  await Promise.all(['900 80px "Playfair Display"','700 30px "Playfair Display"','400 20px "Source Serif 4"','600 20px "Source Serif 4"'].map(f=>document.fonts.load(f).catch(()=>{})));
+  const photos=new Map();
+  for(let i=0;i<list.length;i+=6)await Promise.all(list.slice(i,i+6).map(async a=>photos.set(a,await photo(a))));
+  const cat=await svgImg($("paperCat").firstElementChild.cloneNode(true));
+  const W=mobile?1080:1600,M=48,cols=mobile?1:3,gap=40,cw=(W-2*M-gap*(cols-1))/cols,LIMIT=mobile?7600:6400;
+  const SERIF='"Source Serif 4",Georgia,serif',HEAD='"Playfair Display",Georgia,serif',INK="#241a1f";
+  const probe=document.createElement("canvas").getContext("2d");
+  const ts=mobile?38:27,bs=mobile?28:19,ms=mobile?21:14,aw=mobile?270:150,ah=mobile?210:118;
+  const blocks=[];
+  sections(list,en).forEach(sec=>sec.items.forEach((a,i)=>{
+    const title=wrap(probe,a.title,`700 ${ts}px ${HEAD}`,()=>cw),meta=wrap(probe,a.meta,`400 ${ms}px ${SERIF}`,()=>cw,2);
+    const lh=bs*1.4,beside=Math.ceil((ah+12)/lh);
+    const text=a.text?wrap(probe,a.text,`400 ${bs}px ${SERIF}`,n=>n<beside?cw-aw-18:cw,12):[];
+    const head=i===0?(mobile?70:56):0;
+    const h=head+title.length*ts*1.18+10+meta.length*ms*1.4+12+Math.max(ah,text.length*lh)+34;
+    blocks.push({a,section:sec.name,head,title,meta,text,h,beside,lh});
+  }));
+  const top=mobile?390:330,pages=[];let page=null,col=0,y=0;
+  const newPage=()=>{page={items:[],h:top};pages.push(page);col=0;y=top};
+  newPage();
+  const total=blocks.reduce((s,b)=>s+b.h,0),target=Math.min(LIMIT,top+Math.ceil(total/cols)+Math.max(...blocks.map(b=>b.h))/2);
+  for(const b of blocks){
+    if(y>top&&y+b.h>target){if(col<cols-1){col++;y=top}else if(y+b.h>LIMIT||pages.length>1)newPage()}
+    if(y>top&&y+b.h>LIMIT)newPage();
+    page.items.push({...b,x:M+col*(cw+gap),y});y+=b.h;page.h=Math.max(page.h,y);
+  }
+  const now=new Date(),loc=en?"en-GB":"es-ES",blobs=[];
+  for(const [n,pg] of pages.entries()){
+    const c=document.createElement("canvas");c.width=W;c.height=Math.ceil(pg.h+80);
+    const x=c.getContext("2d"),rule=(x1,yy,w,h=1.5,color=INK)=>{x.fillStyle=color;x.fillRect(x1,yy,w,h)};
+    const put=(t,px,py,font,color=INK,align="left")=>{x.font=font;x.fillStyle=color;x.textAlign=align;x.textBaseline="top";x.fillText(t,px,py)};
+    x.fillStyle="#fbf6ea";x.fillRect(0,0,W,c.height);
+    const d=mobile?150:170;
+    x.save();x.beginPath();x.arc(M+d/2,40+d/2,d/2,0,7);x.fillStyle="#ffd3da";x.fill();x.clip();if(cat)x.drawImage(cat,M,40,d,d);x.restore();
+    x.beginPath();x.arc(M+d/2,40+d/2,d/2,0,7);x.strokeStyle=INK;x.lineWidth=3;x.stroke();
+    const dy=mobile?80:90;
+    put(now.toLocaleDateString(loc,{weekday:"long"}),W-M,dy,`600 ${mobile?32:26}px ${SERIF}`,INK,"right");
+    put(now.toLocaleDateString(loc,{day:"numeric",month:"long",year:"numeric"}),W-M,dy+42,`400 ${mobile?28:24}px ${SERIF}`,INK,"right");
+    put("Kiki News",W/2,mobile?200:62,`900 ${mobile?140:130}px ${HEAD}`,INK,"center");
+    const ry=mobile?352:232;
+    if(mobile){rule(M,ry,W-2*M,3);rule(M,ry+7,W-2*M,3)}else{
+      rule(M,ry,W-2*M,3);rule(M,ry+7,W-2*M,3);
+      put((en?"Your news cat":"Tu gata de las noticias")+"  ·  "+$("city").value+"  ·  "+$("weatherNow").textContent,M,ry+28,`400 20px ${SERIF}`);
+      put(`${list.length} ${en?"stories":"noticias"}`,W-M,ry+28,`400 20px ${SERIF}`,INK,"right");
+      rule(M,ry+68,W-2*M);
+    }
+    for(const b of pg.items){
+      let yy=b.y;
+      if(b.head){rule(b.x,yy,cw,b.head-18);put(b.section.toUpperCase(),b.x+14,yy+(mobile?10:8),`600 ${mobile?28:21}px ${SERIF}`,"#fbf6ea");yy+=b.head}
+      for(const l of b.title){put(l,b.x,yy,`700 ${ts}px ${HEAD}`);yy+=ts*1.18}
+      yy+=10;for(const l of b.meta){put(l,b.x,yy,`400 ${ms}px ${SERIF}`,"#6d5c64");yy+=ms*1.4}
+      yy+=12;cover(x,photos.get(b.a),b.x+cw-aw,yy+3,aw,ah);
+      b.text.forEach((l,i)=>put(l,b.x,yy+i*b.lh,`400 ${bs}px ${SERIF}`));
+      rule(b.x,b.y+b.h-18,cw,1.5,"#cfc3b0");
+    }
+    put(`© EasyLandX · Kiki${pages.length>1?`  ·  ${n+1}/${pages.length}`:""}`,W/2,c.height-48,`400 ${mobile?22:18}px ${SERIF}`,"#6d5c64","center");
+    const blob=await new Promise(ok=>c.toBlob(ok,"image/png"));
+    if(!blob)throw new Error("canvas");
+    blobs.push(blob);c.width=c.height=0;
+  }
+  const stamp=now.toLocaleDateString("sv-SE");
+  return blobs.map((b,i)=>new File([b],`kiki-news-${stamp}${blobs.length>1?"-"+(i+1):""}.png`,{type:"image/png"}));
+}
+let shotUrls=[],shotRun=0;
+function closeShot(){shotRun++;$("shot").hidden=true;$("shotBody").replaceChildren();shotUrls.forEach(URL.revokeObjectURL);shotUrls=[]}
+function download(url,name){const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()}
+async function savePaper(){
+  const en=$("nlang").value==="en",mobile=matchMedia("(pointer:coarse)").matches||innerWidth<700;
+  closeShot();const my=shotRun,btn=$("paperSave"),label=btn.textContent;
+  btn.disabled=true;btn.textContent=en?"Creating…":"Creando…";
+  try{
+    const files=await renderPaper(mobile);if(my!==shotRun)return;
+    shotUrls=files.map(f=>URL.createObjectURL(f));
+    const msg=document.createElement("p"),bar=document.createElement("div");bar.className="shot-bar";
+    const button=(t,fn)=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=fn;bar.appendChild(b)};
+    const all=()=>files.forEach((f,i)=>setTimeout(()=>download(shotUrls[i],f.name),i*400));
+    const share=mobile&&navigator.canShare?.({files});
+    if(share)button(en?"📲 Save to photos / Share":"📲 Guardar en fotos / Compartir",()=>navigator.share({files}).catch(e=>{if(e.name!=="AbortError")all()}));
+    button(en?"⬇ Download PNG":"⬇ Descargar PNG",all);
+    button(en?"Back":"Volver",closeShot);
+    msg.textContent=mobile?(en?"Tap “Save to photos” or press and hold the image.":"Pulsa «Guardar en fotos» (o «Guardar imagen») o mantén el dedo sobre la imagen."):(en?"Your PNG has been downloaded.":"Se ha descargado la portada en PNG.");
+    $("shotBody").replaceChildren(msg,bar,...shotUrls.map(u=>{const i=new Image();i.src=u;i.alt="Kiki News";return i}));
+    $("shot").hidden=false;$("shot").scrollTop=0;
+    if(!mobile)all();
+    else if(!share)msg.textContent=en?"Press and hold the image to save it.":"Mantén el dedo sobre la imagen para guardarla.";
+  }catch{
+    if(my===shotRun){$("shotBody").textContent=en?"The image could not be created. Try again.":"No se ha podido crear la imagen. Vuelve a probar.";const b=document.createElement("button");b.type="button";b.textContent=en?"Back":"Volver";b.onclick=closeShot;$("shotBody").appendChild(b);$("shot").hidden=false}
+  }finally{btn.disabled=false;btn.textContent=label}
+}
+$("paperSave").onclick=savePaper;
 
 /* ── controles ── */
 function options(box,data,get,set){
