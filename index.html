@@ -674,7 +674,7 @@ function showNews(el,title,items,note,meta=null){
     if(b.dataset.more!==undefined){const a=top[b.dataset.more];ask(lang==="en"?"Explain this story: "+a.title:"Explícame esta noticia: "+a.title,[a])}};
   show(el);
   const els=el.querySelectorAll(".news");
-  say([{t:(lang==="en"?"Latest news.":heading+".")},...top.slice(0,5).map((a,i)=>({t:a.title.replace(/[.\s]+$/," ").trim()+".",el:els[i],lang}))]);
+  say([{t:(lang==="en"?"Latest news.":heading+".")},...top.map((a,i)=>({t:a.title.replace(/[.\s]+$/," ").trim()+".",el:els[i],lang}))]);
 }
 function setBusy(b){busy=b;$("send").disabled=$("brief").disabled=b}
 const wait=()=>{talking(false,tr("searching"));return add("bot",`<p>${tr("tuning")}</p>`)};
