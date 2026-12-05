@@ -27,11 +27,23 @@ header{display:flex;justify-content:space-between;align-items:center;padding:0 6
 .logo{font-weight:800;font-size:24px;letter-spacing:.02em}.logo span{color:var(--coral)}
 header small{color:var(--dim);white-space:nowrap}
 .help-btn{padding:4px 8px;font-size:11px;border-radius:999px;white-space:nowrap;background:#fffdf9}
-.help-overlay{position:fixed;inset:0;z-index:20;background:#28162299;display:grid;place-items:center;padding:16px}
-.help-dialog{position:relative;width:min(560px,100%);max-height:min(82dvh,720px);overflow:auto;background:var(--card);border-radius:20px;padding:22px 22px 18px;box-shadow:0 18px 60px #32132644}
+.help-overlay{position:fixed;inset:0;z-index:20;background:#28162299;display:grid;place-items:center;padding:24px 16px}
+.help-dialog{position:relative;width:min(600px,100%);max-height:min(86dvh,780px);overflow:auto;background:var(--card);border-radius:22px;padding:26px 26px 22px;box-shadow:0 18px 60px #32132644}
 .help-dialog h2{font-size:19px;letter-spacing:0;text-transform:none;color:var(--ink);margin:0 36px 12px 0}
-.help-dialog ol{padding-left:22px;display:grid;gap:8px;font-size:13px;line-height:1.45}
+.help-dialog ol{padding-left:22px;display:grid;gap:11px;font-size:14px;line-height:1.55}
 .help-dialog li::marker{color:var(--vio);font-weight:800}
+.help-hero{font-size:15px;line-height:1.6;background:linear-gradient(135deg,#fff1f3,#fff6e6);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 16px}
+.help-hero em{font-style:normal;color:var(--vio);font-weight:600}
+.help-dialog h3{font-size:15px;margin:20px 0 8px;color:var(--ink)}
+.help-care{margin:16px 0 0;line-height:1.55}
+.help-credits{background:#fff9f5;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:18px;font-size:13.5px;line-height:1.55}
+.help-credits h3{margin-top:0}
+.help-credits p{margin:0 0 10px}
+.credit-chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.credit-chips a{display:inline-block;padding:5px 11px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--vio);font-weight:600;font-size:12.5px;text-decoration:none}
+.credit-chips a:hover{border-color:var(--vio);background:#fff1f3}
+.help-credits .fine{font-size:12px;color:var(--dim);margin:8px 0 0}
+.help-credits .fine a{color:var(--vio)}
 .help-note{font-size:12px;color:var(--dim);margin-top:14px;line-height:1.45}
 .help-close{position:absolute;right:12px;top:12px;padding:5px 9px;border-radius:50%}
 
@@ -248,20 +260,29 @@ footer a{color:var(--vio)}
   <section class="help-dialog" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
     <button type="button" id="helpClose" class="help-close" title="Cerrar la ayuda" aria-label="Cerrar">✕</button>
     <h2 id="helpTitle">🐾 Cómo funciona Kiki</h2>
+    <p class="help-hero" data-en="Hi, I’m &lt;em&gt;Kiki&lt;/em&gt; 🐱💗. I’m so happy you’re here. Some days the world moves so fast it’s hard to know what’s really going on, and sometimes all that information is exhausting. That’s why I exist: to sit beside you, &lt;em&gt;read you the news calmly&lt;/em&gt; and keep you company while you catch up, at your own pace and with no pressure. There’s no rush here. Just you, me and what’s happening in the world.">Hola, soy <em>Kiki</em> 🐱💗. Me hace mucha ilusión que estés aquí. Hay días en que el mundo va tan deprisa que cuesta saber qué está pasando de verdad, y a veces tanta información cansa. Por eso existo: para sentarme a tu lado, <em>leerte las noticias con calma</em> y que te informes con compañía, a tu ritmo y sin agobios. Aquí no hay prisa. Solo tú, yo y lo que ocurre en el mundo.</p>
     <ol>
-      <li><strong>Elige un tema</strong> para ver noticias de Mundo, Tecnología, Economía, Ciencia, Cultura o Deportes.</li>
-      <li><strong>Selecciona país e idioma</strong> para ajustar el origen y el idioma de las noticias.</li>
-      <li><strong>Elige el periodo</strong>: 1 hora, 24 horas o 7 días. Kiki buscará noticias de ese intervalo.</li>
-      <li><strong>Escucha a Kiki</strong>: activa la voz, repite lo último o pausa la lectura cuando quieras.</li>
-      <li><strong>Abre cada noticia</strong> con su titular o «Leer noticia original». Verás el medio, la fecha, su antigüedad y un breve extracto cuando esté disponible.</li>
-      <li><strong>Pregunta a Kiki</strong> escribiendo en el cuadro inferior. También puedes usar el micrófono para dictar.</li>
-      <li><strong>Respuestas con noticias</strong>: Kiki envía a Pollinations AI los titulares y extractos RSS relacionados con tu pregunta. La respuesta se basa en esas fuentes y muestra debajo los medios, fechas, extractos disponibles y enlaces originales.</li>
-      <li><strong>Contexto y límites</strong>: Kiki puede resumir y relacionar varias noticias, pero no significa que haya leído los artículos completos. Si las fuentes no contienen la respuesta, debe indicarlo.</li>
-      <li><strong>Mi resumen del día</strong> reúne los titulares principales y el tiempo de tu localidad. No necesita Pollinations para leerlos en voz alta.</li>
-      <li><strong>Portada</strong>: pulsa «📰 Portada» para ver todas las noticias del chat maquetadas por secciones como el periódico Kiki News. Con «📷 Guardar imagen» la guardas en PNG.</li>
-      <li><strong>Tiempo</strong>: escribe una ciudad o pulsa 📍 para compartir tu ubicación. Solo se usa para consultar el tiempo.</li>
+      <li><strong>🐾 Elige un tema</strong>: Mundo, Tecnología, Economía, Ciencia, Cultura o Deportes. Empieza por lo que te dé curiosidad, o por lo que te haga sonreír; yo me encargo del resto.</li>
+      <li><strong>🌍 Selecciona país e idioma</strong>: así las noticias hablan de tu rincón del mundo, o del que sueñas visitar, y en la lengua en la que te sientes más a gusto.</li>
+      <li><strong>⏳ Elige el periodo</strong>: la última hora si quieres lo más fresco, 24 horas para ponerte al día, o 7 días si necesitas respirar y ver el panorama completo.</li>
+      <li><strong>🔊 Escúchame</strong>: activa mi voz y relájate mientras te leo. Puedes pausarme, repetir lo último o dejarme en silencio cuando quieras. Tú mandas.</li>
+      <li><strong>📰 Abre cada noticia</strong> pulsando su titular o «Leer noticia original». Verás el medio que la publicó, la fecha, cuánto hace de ella y un breve extracto cuando esté disponible. Siempre sabrás de dónde viene.</li>
+      <li><strong>💬 Pregúntame lo que quieras</strong> escribiendo en el cuadro inferior, o dictándolo con el micrófono. Ninguna duda es pequeña: si algo te inquieta o no lo entiendes, aquí puedes preguntarlo sin que nadie te juzgue.</li>
+      <li><strong>🤝 Respuestas basadas en noticias reales</strong>: envío a Pollinations AI los titulares y extractos de los medios relacionados con tu pregunta. Mi respuesta se apoya en esas fuentes y debajo te muestro los medios, fechas, extractos y enlaces originales, para que puedas comprobarlo todo con tus propios ojos.</li>
+      <li><strong>🧡 Con honestidad, también sobre mis límites</strong>: puedo resumir y relacionar varias noticias, pero eso no significa que haya leído los artículos completos. Si las fuentes no contienen la respuesta, te lo diré sin inventarme nada. Prefiero decirte «no lo sé» que engañarte.</li>
+      <li><strong>☀️ Mi resumen del día</strong> es como un buenos días en voz alta: reúne los titulares principales y el tiempo de tu localidad. Para leerlos no necesito Pollinations.</li>
+      <li><strong>🗞️ Portada</strong>: pulsa «📰 Portada» y verás todas las noticias de tu charla maquetadas por secciones, como un periódico de Kiki News hecho para ti. Con «📷 Guardar imagen» te la llevas en PNG.</li>
+      <li><strong>🌤️ Tiempo</strong>: escribe una ciudad o pulsa 📍 para compartir tu ubicación. Solo la uso para consultar el tiempo; no la guardo para nada más.</li>
     </ol>
-    <p class="help-note">Consejo: pulsa o mantén el cursor sobre los botones para ver una pequeña explicación. Contrasta siempre la información en el medio original.</p>
+    <p class="help-care" style="font-size:13.5px;color:var(--ink)" data-en="&lt;strong&gt;💗 I look after your mood&lt;/strong&gt;: I don’t show news about deaths, murders or deadly violence. Staying informed shouldn’t cost you your peace of mind."><strong>💗 Cuido de tu ánimo</strong>: no te muestro noticias sobre muertes, asesinatos ni violencia mortal. Estar informada o informado no debería costarte la calma.</p>
+    <div class="help-credits">
+      <h3 data-en="💛 Thank you to the people behind the journalism">💛 Gracias a quienes hacen el periodismo</h3>
+      <p data-en="I don’t write the news: &lt;strong&gt;I only read it&lt;/strong&gt;. All the credit belongs to the teams of journalists, correspondents and photographers who investigate, verify and publish it every day, often in difficult circumstances. These are the sources I consult, with my sincere thanks:">Yo no escribo las noticias: <strong>solo las leo</strong>. Todo el mérito es de los equipos de periodistas, corresponsales y fotógrafos que las investigan, contrastan y publican cada día, muchas veces en circunstancias difíciles. Estas son las fuentes que consulto, con mi más sincero agradecimiento:</p>
+      <div class="credit-chips"><a href="https://www.bbc.com" target="_blank" rel="noopener">BBC ↗</a><a href="https://www.dw.com" target="_blank" rel="noopener">DW ↗</a><a href="https://elpais.com" target="_blank" rel="noopener">El País ↗</a><a href="https://www.france24.com" target="_blank" rel="noopener">France 24 ↗</a><a href="https://www.euronews.com" target="_blank" rel="noopener">Euronews ↗</a><a href="https://www.cnn.com" target="_blank" rel="noopener">CNN ↗</a><a href="https://www.theguardian.com" target="_blank" rel="noopener">The Guardian ↗</a><a href="https://www.npr.org" target="_blank" rel="noopener">NPR ↗</a></div>
+      <p class="fine" data-en="Headlines, excerpts and images belong to their outlets and every story links to the original. Always check the information at the source.">Los titulares, extractos e imágenes pertenecen a sus medios y cada noticia enlaza con el original. Contrasta siempre la información en la fuente.</p>
+      <p class="fine" data-en="🌦️ Weather: data from &lt;a href=&quot;https://open-meteo.com/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Open-Meteo&lt;/a&gt;. 🤖 Chat answers: &lt;a href=&quot;https://pollinations.ai/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Pollinations AI&lt;/a&gt;.">🌦️ El tiempo: datos de <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>. 🤖 Respuestas de chat: <a href="https://pollinations.ai/" target="_blank" rel="noopener">Pollinations AI</a>.</p>
+    </div>
+    <p class="help-note">Consejo: pulsa o mantén el cursor sobre los botones para ver una pequeña explicación. Gracias por pasar un rato conmigo, aquí tienes siempre un lugar tranquilo 🧡</p>
   </section>
 </div>
 <div id="paper" class="paper-overlay" hidden>
@@ -338,7 +359,6 @@ footer a{color:var(--vio)}
 <footer>
   <span>© EasyLandX · Kiki</span>
   <a href="https://www.instagram.com/easylandx" target="_blank" rel="noopener">Instagram @easylandx</a>
-  <span>Noticias: BBC · DW · El País · France 24 · Euronews · CNN · The Guardian · NPR · Contrasta siempre en la fuente original</span>
 </footer>
 
 <script>
@@ -384,7 +404,7 @@ const BIND=[
  ["#city","title","Type a town or city to check the weather"],["#city","aria-label","Place for the weather"],["#city","placeholder","Town or city"],
  ["#locate","title","Use my location to check the nearby weather"],["#locate","aria-label","Use my location"],
  ["#helpClose","title","Close help"],["#helpClose","aria-label","Close"],["#helpTitle","text","🐾 How Kiki works"],
- [".help-note","text","Tip: tap or hover over the buttons to see a short explanation. Always check the information with the original outlet."],
+ [".help-note","text","Tip: tap or hover over the buttons to see a short explanation. Thank you for spending a little time with me, there’s always a calm place for you here 🧡"],
  ["#paperClose","title","Close the front page"],["#paperClose","aria-label","Close"],["#paperSave","title","Save the front page as a PNG image"],
  ["#host","aria-label","Cat news anchor"],["#host .stage svg","aria-label","Kiki, the cat news anchor"],
  ["#replay","text","↻ Replay"],["#replay","title","Listen to the last reading again"],["#vbtn","title","Turn reading aloud on or off"],["#hush","title","Pause the voice or continue reading"],
@@ -394,23 +414,23 @@ const BIND=[
  ["aside>div:nth-child(1) h2","text","Topic"],["aside>div:nth-child(2) h2","text","Country"],["aside>div:nth-child(3) h2","text","Period"],
  ["#country","title","Filter the news by country"],["#country","aria-label","Country"],["#nlang","title","Choose the news language"],["#nlang","aria-label","News language"],
  ["#brief","text","▶ My daily briefing"],["#brief","title","Listen to a summary of the news and the weather"],
- ["footer span:last-child","text","News: BBC · DW · El País · France 24 · Euronews · CNN · The Guardian · NPR · Always check the original source"],
  ["#installBtn","text","⬇ Install app"],["#installBtn","title","Install Kiki as an app"],["#iosHintClose","aria-label","Close"]
 ].map(([sel,kind,en])=>{const el=document.querySelector(sel);return{el,kind,en,es:kind==="text"?el.textContent:el.getAttribute(kind)}});
 const HELP_EN=[
- "<strong>Pick a topic</strong> to see news from World, Technology, Business, Science, Culture or Sports.",
- "<strong>Choose country and language</strong> to set where the news comes from and which language it is in.",
- "<strong>Choose the period</strong>: 1 hour, 24 hours or 7 days. Kiki will look for news from that interval.",
- "<strong>Listen to Kiki</strong>: turn the voice on, replay the last reading or pause whenever you like.",
- "<strong>Open each story</strong> with its headline or “Read original”. You will see the outlet, the date, how old it is and a short excerpt when available.",
- "<strong>Ask Kiki</strong> by typing in the box below. You can also use the microphone to dictate.",
- "<strong>Answers with news</strong>: Kiki sends Pollinations AI the headlines and RSS excerpts related to your question. The answer is based on those sources and shows below it the outlets, dates, available excerpts and original links.",
- "<strong>Context and limits</strong>: Kiki can summarise and connect several stories, but that doesn't mean it has read the full articles. If the sources don't contain the answer, it should say so.",
- "<strong>My daily briefing</strong> gathers the main headlines and the weather for your town. It doesn't need Pollinations to read them aloud.",
- "<strong>Front page</strong>: press “📰 Front page” to see all the stories in the chat laid out by section like the Kiki News newspaper. With “📷 Save image” you save it as a PNG.",
- "<strong>Weather</strong>: type a city or press 📍 to share your location. It is only used to check the weather."
+ "<strong>🐾 Pick a topic</strong>: World, Technology, Business, Science, Culture or Sports. Start with whatever makes you curious, or whatever makes you smile; I’ll take care of the rest.",
+ "<strong>🌍 Choose country and language</strong>: so the news talks about your corner of the world, or the one you dream of visiting, in the language you feel most at home in.",
+ "<strong>⏳ Choose the period</strong>: the last hour if you want it fresh, 24 hours to catch up, or 7 days if you need to breathe and see the whole picture.",
+ "<strong>🔊 Listen to me</strong>: turn my voice on and relax while I read to you. You can pause me, replay the last story or silence me whenever you like. You’re in charge.",
+ "<strong>📰 Open each story</strong> by pressing its headline or “Read original”. You’ll see the outlet that published it, the date, how old it is and a short excerpt when available. You’ll always know where it comes from.",
+ "<strong>💬 Ask me anything</strong> by typing in the box below, or dictating with the microphone. No question is too small: if something worries you or you don’t understand it, you can ask here without anyone judging you.",
+ "<strong>🤝 Answers based on real news</strong>: I send Pollinations AI the headlines and excerpts from the outlets related to your question. My answer rests on those sources, and below it I show you the outlets, dates, excerpts and original links so you can check everything with your own eyes.",
+ "<strong>🧡 Honest, including about my limits</strong>: I can summarise and connect several stories, but that doesn’t mean I’ve read the full articles. If the sources don’t contain the answer, I’ll tell you without making anything up. I’d rather say “I don’t know” than mislead you.",
+ "<strong>☀️ My daily briefing</strong> is like a good morning said out loud: it gathers the main headlines and the weather for your town. I don’t need Pollinations to read them to you.",
+ "<strong>🗞️ Front page</strong>: press “📰 Front page” and you’ll see all the stories from our chat laid out by section, like a Kiki News paper made just for you. With “📷 Save image” you take it away as a PNG.",
+ "<strong>🌤️ Weather</strong>: type a city or press 📍 to share your location. I only use it to check the weather; I don’t keep it for anything else."
 ];
 const HELP_ES=[...document.querySelectorAll("#helpPanel li")].map(l=>l.innerHTML);
+const HX=[...document.querySelectorAll("#helpPanel [data-en]")].map(e=>({e,es:e.innerHTML,en:e.dataset.en}));
 const OPT_ES={};document.querySelectorAll("#country option,#nlang option").forEach(o=>OPT_ES[o.parentNode.id+"|"+o.value]=o.textContent);
 const META_ES=document.querySelector('meta[name="description"]').content;
 const lab=(box,k,v)=>{const s=Array.isArray(v)?v[0]:v;if(ui!=="en")return s;return box==="topics"?s.split(" ")[0]+" "+TOPICS_EN[k]:(TIMES_EN[k]||s)};
@@ -947,6 +967,7 @@ function applyUi(l,fromToggle){
   document.querySelector('meta[name="description"]').content=en?DESC_EN:META_ES;
   BIND.forEach(b=>{const v=en?b.en:b.es;if(b.kind==="text")b.el.textContent=v;else b.el.setAttribute(b.kind,v)});
   document.querySelectorAll("#helpPanel li").forEach((li,i)=>li.innerHTML=(en?HELP_EN:HELP_ES)[i]??li.innerHTML);
+  HX.forEach(x=>x.e.innerHTML=en?x.en:x.es);
   document.querySelectorAll("#country option").forEach(o=>o.textContent=en?COUNTRY_EN[o.value]??o.textContent:OPT_ES["country|"+o.value]);
   document.querySelectorAll("#nlang option").forEach(o=>o.textContent=en?NLANG_EN[o.value]:OPT_ES["nlang|"+o.value]);
   renderOpts();voice(voiceOn);
