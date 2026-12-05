@@ -373,7 +373,7 @@ const store={get(k,d){try{return localStorage.getItem("kiki-"+k)??d}catch{return
 const TOPICS={world:["🌍 Mundo",""],technology:["💻 Tecnología","(technology OR tecnologia)"],business:["📈 Economía","(economy OR economia)"],science:["🔬 Ciencia","(science OR ciencia)"],culture:["🎭 Cultura","(culture OR cultura)"],sports:["⚽ Deportes","(sports OR deportes)"]};
 const TOPICS_EN={world:"World",technology:"Technology",business:"Business",science:"Science",culture:"Culture",sports:"Sports"};
 const TIMES={"1h":"1 hora","24h":"24 horas","7d":"7 días"};
-let topic=store.get("topic-v2","world"),span=store.get("span","24h"),voiceOn=store.get("voz","1")==="1",busy=false,lastItems=[],history=[];
+let topic=store.get("topic-v2","world"),span="24h",voiceOn=store.get("voz","1")==="1",busy=false,lastItems=[],history=[];
 let calm=store.get("calm","0")==="1";
 if(!TOPICS[topic])topic="world";if(!TIMES[span])span="24h";
 
@@ -526,7 +526,7 @@ async function news(q=""){
   const p={
     topic,
     timespan:span,
-    limit:calm?"40":"25",
+    limit:"35",
     lang:$("nlang").value||"es"
   };
   if($("country").value)p.country=$("country").value;
@@ -647,7 +647,7 @@ function cards(items,lang="es"){
   return items.map((a,i)=>`<article class="news" data-topic="${esc(a.topic||topic)}"><b>${i+1}</b><div><a href="${esc(safe(a.url))}" target="_blank" rel="noopener">${esc(a.title)}</a><small><strong>${esc(a.src)}</strong> · ${esc(publishedAt(a.date,lang))} · ${esc(when(a.date,lang))}</small>${a.description?`<p class="excerpt">${esc(a.description)}</p>`:""}<a class="original" href="${esc(safe(a.url))}" target="_blank" rel="noopener">${lang==="en"?"Read original ↗":"Leer noticia original ↗"}</a><br><button type="button" class="mini" title="Escuchar esta noticia en voz alta" data-read="${i}">${readLabel}</button><button type="button" class="mini" title="Pedir a Kiki una explicación de esta noticia" data-more="${i}">${explainLabel}</button></div>${/^https:/.test(a.image||"")?`<img src="${esc(a.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</article>`).join("")
 }
 function showNews(el,title,items,note,meta=null){
-  const lang=$("nlang").value||"es",top=items.slice(0,25);lastItems=top;
+  const lang=$("nlang").value||"es",top=items.slice(0,35);lastItems=top;
   const heading=lang==="en"&&title==="Tu resumen del día"?"Your daily briefing":title;
   el.innerHTML=`<h3>${esc(heading)}</h3>${feedMeta(meta,lang)}${note?`<p>${esc(note)}</p>`:""}${cards(top,lang)}`;
   el.onclick=e=>{const b=e.target.closest("button");if(!b)return;
