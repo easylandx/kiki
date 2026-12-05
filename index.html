@@ -665,7 +665,7 @@ function say(parts){
     const u=new SpeechSynthesisUtterance(speakable(p.t)),code=p.lang==="en"?"en-GB":"es-ES",vs=synth.getVoices();
     const same=vs.filter(v=>v.lang.replace("_","-")===code);
     const v=same.find(v=>/elvira|monica|mónica|helena|laura|female|google/i.test(v.name))||same[0]||vs.find(v=>v.lang.startsWith(code.slice(0,2)));
-    u.lang=code;if(v)u.voice=v;u.rate=1.03;u.pitch=1.25;
+    u.lang=code;if(v)u.voice=v;u.rate=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||matchMedia("(pointer:coarse)").matches?0.9:1.03;u.pitch=1.25;
     u.onstart=()=>{if(my!==run)return;talking(true);$("caption").textContent=p.t;if(p.el){p.el.classList.add("now");show(p.el)}};
     u.onboundary=()=>{if(my===run)mouth(10)};
     u.onend=next;
