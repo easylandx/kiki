@@ -95,6 +95,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:280px minmax(0,1fr) 
 .mini{font-size:12px;padding:3px 10px;border-radius:99px;margin-right:4px}
 form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
 form input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:12px 15px}
+#calm[aria-pressed="true"]{background:var(--mint);border-color:#7bbf7a;color:#26502a}
 .go{background:var(--coral);border-color:var(--coral);color:#3a2206;font-weight:600}
 #mic.on{background:var(--mint)}
 /* panel */
@@ -272,6 +273,7 @@ footer a{color:var(--vio)}
       <li><strong>🧡 Con honestidad, también sobre mis límites</strong>: puedo resumir y relacionar varias noticias, pero eso no significa que haya leído los artículos completos. Si las fuentes no contienen la respuesta, te lo diré sin inventarme nada. Prefiero decirte «no lo sé» que engañarte.</li>
       <li><strong>☀️ Mi resumen del día</strong> es como un buenos días en voz alta: reúne los titulares principales y el tiempo de tu localidad. Para leerlos no necesito Pollinations.</li>
       <li><strong>🗞️ Portada</strong>: pulsa «📰 Portada» y verás todas las noticias de tu charla maquetadas por secciones, como un periódico de Kiki News hecho para ti. Con «📷 Guardar imagen» te la llevas en PNG.</li>
+      <li><strong>🌿 Modo calmado</strong>: si hoy necesitas tranquilidad, actívalo y esconderé las noticias más tensas (polémicas, crisis, desastres…) y pondré primero las más positivas. Puedes quitarlo cuando quieras; se queda como lo dejes.</li>
       <li><strong>🌤️ Tiempo</strong>: escribe una ciudad o pulsa 📍 para compartir tu ubicación. Solo la uso para consultar el tiempo; no la guardo para nada más.</li>
     </ol>
     <p class="help-care" style="font-size:13.5px;color:var(--ink)" data-en="&lt;strong&gt;💗 I look after your mood&lt;/strong&gt;: I don’t show news about deaths, murders, executions, deadly violence or football. Staying informed shouldn’t cost you your peace of mind."><strong>💗 Cuido de tu ánimo</strong>: no te muestro noticias sobre muertes, asesinatos, ejecuciones, violencia mortal ni fútbol. Estar informada o informado no debería costarte la calma.</p>
@@ -353,6 +355,7 @@ footer a{color:var(--vio)}
       <select id="nlang" title="Elegir el idioma de las noticias" aria-label="Idioma de las noticias"><option value="es">Noticias en español</option><option value="en">Noticias en inglés</option></select>
     </div>
     <div><h2>Periodo</h2><div class="row" id="times"></div></div>
+    <button type="button" id="calm" aria-pressed="false" title="Oculta las noticias más tensas y deja primero las positivas">🌿 Modo calmado</button>
     <button type="button" class="go" id="brief" title="Escuchar un resumen de las noticias y el tiempo">▶ Mi resumen del día</button>
   </aside>
 </main>
@@ -371,6 +374,7 @@ const TOPICS={world:["🌍 Mundo",""],technology:["💻 Tecnología","(technolog
 const TOPICS_EN={world:"World",technology:"Technology",business:"Business",science:"Science",culture:"Culture",sports:"Sports"};
 const TIMES={"1h":"1 hora","24h":"24 horas","7d":"7 días"};
 let topic=store.get("topic-v2","world"),span=store.get("span","24h"),voiceOn=store.get("voz","1")==="1",busy=false,lastItems=[],history=[];
+let calm=store.get("calm","0")==="1";
 if(!TOPICS[topic])topic="world";if(!TIMES[span])span="24h";
 
 /* ── idioma de la interfaz (ES/EN) sin recargar ── */
@@ -427,6 +431,7 @@ const HELP_EN=[
  "<strong>🧡 Honest, including about my limits</strong>: I can summarise and connect several stories, but that doesn’t mean I’ve read the full articles. If the sources don’t contain the answer, I’ll tell you without making anything up. I’d rather say “I don’t know” than mislead you.",
  "<strong>☀️ My daily briefing</strong> is like a good morning said out loud: it gathers the main headlines and the weather for your town. I don’t need Pollinations to read them to you.",
  "<strong>🗞️ Front page</strong>: press “📰 Front page” and you’ll see all the stories from our chat laid out by section, like a Kiki News paper made just for you. With “📷 Save image” you take it away as a PNG.",
+ "<strong>🌿 Calm mode</strong>: if you need some peace today, switch it on and I’ll hide the more tense stories (controversies, crises, disasters…) and put the most positive ones first. You can turn it off whenever you like; it stays as you leave it.",
  "<strong>🌤️ Weather</strong>: type a city or press 📍 to share your location. I only use it to check the weather; I don’t keep it for anything else."
 ];
 const HELP_ES=[...document.querySelectorAll("#helpPanel li")].map(l=>l.innerHTML);
@@ -487,11 +492,23 @@ const NOPE=new RegExp("\\b(?:"+[
   "gol(?:es)?","golazo","delantero\\w*","portero\\w*","penalti\\w*","fuera de juego","hat-?trick","goalkeeper","striker","midfielder"
 ].join("|")+")\\b");
 const grim=a=>{const t=norm(String(a?.title||"")+" "+String(a?.description||""));return GRIM.test(t)||NOPE.test(t)};
-function clean(list){
+/* Modo calmado: oculta noticias tensas y pone primero las positivas (texto normalizado) */
+const TENSE=new RegExp("\\b(?:"+[
+  "polemic\\w*","bronca","crispacion","crisis","escandal\\w*","corrupci\\w*","imputad\\w*","dimisi\\w*","dimite\\w*","mocion de censura","huelga\\w*","protest\\w*","manifestaci\\w*","disturbios","detenid\\w*","detencion\\w*","arrest\\w*","condena\\w*","juicio\\w*","fiscal\\w*","sancion\\w*","amenaz\\w*","tension\\w*","conflict\\w*","recesion","desplome\\w*","hundimiento","quiebra\\w*","despidos?","recortes?","aranceles?","ataque\\w*","explosi\\w*","incendi\\w*","accident\\w*","terremoto\\w*","huracan\\w*","inundaci\\w*","desastre\\w*","emergencia\\w*","evacua\\w*","alerta\\w*","denuncia\\w*","acusa\\w*","investigaci\\w*",
+  "scandal\\w*","corruption","indict\\w*","resign\\w*","impeach\\w*","strikes?","protest\\w*","riots?","convicted","sentenc\\w*","trial","lawsuit\\w*","sanctions?","threat\\w*","tensions?","conflicts?","recession","layoffs?","tariffs?","crash\\w*","plunge\\w*","collapse\\w*","attacks?","explosions?","fires?","wildfires?","earthquakes?","hurricanes?","floods?","flooding","disasters?","emergenc\\w*","evacuat\\w*","alerts?","accused","charged","investigat\\w*"
+].join("|")+")\\b");
+const GOOD=new RegExp("\\b(?:"+[
+  "descubr\\w*","record","premi[oa]\\w*","rescat\\w*","solidari\\w*","logr\\w*","avance\\w*","innovaci\\w*","exito\\w*","celebr\\w*","recupera\\w*","salvad\\w*","nacimiento\\w*","nacen?","nacio","adopci\\w*","festival\\w*","curaci\\w*","esperanza","dona\\w*","gana\\w*","inaugura\\w*","estreno\\w*","concierto\\w*",
+  "discover\\w*","breakthrough\\w*","records?","awards?","awarded","rescue\\w*","celebrat\\w*","wins?","won","success\\w*","recover\\w*","saved","born","adopt\\w*","cures?","hope\\w*","donat\\w*","kindness","launch\\w*","premiere\\w*","concerts?"
+].join("|")+")\\b");
+const calmText=a=>norm(String(a?.title||"")+" "+String(a?.description||""));
+function posFirst(list){return list.map((a,i)=>({a,i,g:GOOD.test(calmText(a))?0:1})).sort((x,y)=>x.g-y.g||x.i-y.i).map(x=>x.a)}
+function clean(list){const r=cleanBase(list);return calm?posFirst(r):r}
+function cleanBase(list){
   const seen=new Set();
   return (Array.isArray(list)?list:[]).filter(a=>{
     if(!a?.title||!a?.url||!/^https?:\/\//i.test(a.url))return false;
-    if(grim(a))return false;
+    if(grim(a)||(calm&&TENSE.test(calmText(a))))return false;
     const k=norm(a.title).slice(0,70);
     if(seen.has(k))return false;
     seen.add(k);
@@ -509,7 +526,7 @@ async function news(q=""){
   const p={
     topic,
     timespan:span,
-    limit:"25",
+    limit:calm?"40":"25",
     lang:$("nlang").value||"es"
   };
   if($("country").value)p.country=$("country").value;
@@ -547,7 +564,7 @@ function savedNote(r,lang){
   const d=r.savedAt?publishedAt(r.savedAt,lang):"";
   return lang==="en"?`⚠️ Connection error. These are saved headlines${d?" from "+d:" (date unknown)"}, not the latest ones.`:`⚠️ Fallo de conexión. Son titulares guardados${d?" el "+d:" (fecha desconocida)"}, no los de ahora.`;
 }
-const emptyNote=(r,lang)=>r.note||(lang==="en"?"No stories found. Try a wider period or Worldwide.":"No hay noticias. Prueba con un periodo más amplio o con Todo el mundo.");
+const emptyNote=(r,lang)=>r.note||(calm?(lang==="en"?"Calm mode left no stories here. Try a wider period, Worldwide, or turn calm mode off.":"El modo calmado no ha dejado noticias aquí. Prueba con un periodo más amplio, con Todo el mundo, o desactiva el modo calmado."):(lang==="en"?"No stories found. Try a wider period or Worldwide.":"No hay noticias. Prueba con un periodo más amplio o con Todo el mundo."));
 
 /* ── el tiempo (Open-Meteo) ── */
 const SKY=c=>c===0?"☀️":c<=3?"⛅":c<=48?"🌫️":c<=67?"🌧️":c<=77?"❄️":c<=86?"🌦️":"⛈️";
@@ -967,6 +984,14 @@ $("mic").onclick=()=>{if(rec){rec.abort();return}hush();rec=new SR();rec.lang=$(
 const tick=()=>$("clock").textContent=new Date().toLocaleString(ui==="en"?"en-GB":"es-ES",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});tick();setInterval(tick,15000);
 refreshWeather($("city").value);setInterval(()=>refreshWeather($("city").value),30*60*1000);
 addEventListener("pagehide",()=>synth?.cancel());
+/* ── modo calmado ── */
+function calmUi(){
+  const en=ui==="en",b=$("calm");
+  b.setAttribute("aria-pressed",calm?"true":"false");
+  b.textContent=en?(calm?"🌿 Calm mode: on":"🌿 Calm mode"):(calm?"🌿 Modo calmado: activado":"🌿 Modo calmado");
+  b.title=en?"Hides the more tense stories and puts the positive ones first":"Oculta las noticias más tensas y deja primero las positivas";
+}
+$("calm").onclick=()=>{calm=!calm;store.set("calm",calm?"1":"0");calmUi();mem.clear();feed()};
 /* ── aplicar idioma de la interfaz ── */
 function applyUi(l,fromToggle){
   ui=l==="en"?"en":"es";store.set("ui",ui);const en=ui==="en";
@@ -983,6 +1008,7 @@ function applyUi(l,fromToggle){
   [["state","idle"],["caption","cap"]].forEach(([id,k])=>{const el=$(id);if([I18N.es[k],I18N.en[k]].includes(el.textContent))el.textContent=tr(k)});
   $("uiLang").dataset.ui=ui;$("uiLang").title=tr("langTitle");$("uiLang").setAttribute("aria-label",tr("langTitle"));
   $("iosHintText").innerHTML=tr("ios");
+  calmUi();
   tick();
   if(fromToggle&&![I18N.es.myloc,I18N.en.myloc].includes($("city").value))refreshWeather($("city").value);
 }
