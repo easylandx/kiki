@@ -349,7 +349,7 @@ footer a{color:var(--vio)}
   <aside class="box">
     <div><h2>Tema</h2><div class="grid" id="topics"></div></div>
     <div><h2>País</h2>
-      <select id="country" title="Filtrar las noticias por país" aria-label="País"><option value="ES">España</option><option value="">Todo el mundo</option><option value="US">Estados Unidos</option><option value="GB">Reino Unido</option><option value="FR">Francia</option><option value="DE">Alemania</option><option value="IT">Italia</option><option value="MX">México</option><option value="AR">Argentina</option><option value="CO">Colombia</option><option value="CL">Chile</option></select>
+      <select id="country" title="Filtrar las noticias por país" aria-label="País"><option value="ES">España</option><option value="">Todo el mundo</option><option value="US">Estados Unidos</option><option value="GB">Reino Unido</option><option value="FR">Francia</option><option value="DE">Alemania</option><option value="IT">Italia</option><option value="MX">México</option><option value="AR">Argentina</option><option value="CO">Colombia</option><option value="CL">Chile</option><option value="PE">Perú</option><option value="VE">Venezuela</option><option value="UY">Uruguay</option><option value="EC">Ecuador</option><option value="AU">Australia</option><option value="CA">Canadá</option><option value="IE">Irlanda</option><option value="IN">India</option><option value="EU">🌍 Europa</option><option value="AM">🌎 América</option><option value="AS">🌏 Asia</option><option value="AF">🌍 África</option><option value="OC">🌏 Oceanía</option></select>
       <select id="nlang" title="Elegir el idioma de las noticias" aria-label="Idioma de las noticias"><option value="es">Noticias en español</option><option value="en">Noticias en inglés</option></select>
     </div>
     <div><h2>Periodo</h2><div class="row" id="times"></div></div>
@@ -393,7 +393,7 @@ const I18N={
   title:"Kiki · Your news cat — EasyLandX"}
 };
 const tr=k=>I18N[ui][k];
-const COUNTRY_EN={"ES":"Spain","":"Worldwide","US":"United States","GB":"United Kingdom","FR":"France","DE":"Germany","IT":"Italy","MX":"Mexico","AR":"Argentina","CO":"Colombia","CL":"Chile"};
+const COUNTRY_EN={"ES":"Spain","":"Worldwide","US":"United States","GB":"United Kingdom","FR":"France","DE":"Germany","IT":"Italy","MX":"Mexico","AR":"Argentina","CO":"Colombia","CL":"Chile","PE":"Peru","VE":"Venezuela","UY":"Uruguay","EC":"Ecuador","AU":"Australia","CA":"Canada","IE":"Ireland","IN":"India","EU":"🌍 Europe","AM":"🌎 Americas","AS":"🌏 Asia","AF":"🌍 Africa","OC":"🌏 Oceania"};
 const NLANG_EN={"es":"News in Spanish","en":"News in English"};
 const DESC_EN="Kiki, your cat news anchor, reads you the news aloud for the topic, country and period you choose.";
 /* [selector, atributo|"text", texto en inglés] — el español se toma del propio HTML */
@@ -647,7 +647,7 @@ function fail(el,msg){el.innerHTML=`<p>${esc(msg)}</p>`;talking(false);say([{t:m
 let feedRun=0;
 async function feed(){
   const my=++feedRun;hush();const el=wait();
-  const lang=$("nlang").value||"es",place=$("country").selectedOptions[0].text;
+  const lang=$("nlang").value||"es",place=$("country").selectedOptions[0].text.replace(/^[^\p{L}]+/u,"");
   const topicName=lang==="en"?(TOPICS_EN[topic]||"News"):TOPICS[topic][0].replace(/^\S+\s/,"");
   const placeName=lang==="en"?({"España":"Spain","Todo el mundo":"Worldwide","Estados Unidos":"United States","Reino Unido":"United Kingdom","Francia":"France","Alemania":"Germany","Italia":"Italy","México":"Mexico","Argentina":"Argentina","Colombia":"Colombia","Chile":"Chile"}[place]||place):place;
   const periodName=lang==="en"?({"1h":"1 hour","24h":"24 hours","7d":"7 days"}[span]||span):TIMES[span];
