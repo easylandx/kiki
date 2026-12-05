@@ -95,6 +95,8 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:280px minmax(0,1fr) 
 .mini{font-size:12px;padding:3px 10px;border-radius:99px;margin-right:4px}
 form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
 form input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:12px 15px}
+.actions{display:flex;gap:8px}
+.actions button{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #calm[aria-pressed="true"]{background:var(--mint);border-color:#7bbf7a;color:#26502a}
 .go{background:var(--coral);border-color:var(--coral);color:#3a2206;font-weight:600}
 #mic.on{background:var(--mint)}
@@ -146,7 +148,8 @@ footer a{color:var(--vio)}
  aside>div:nth-child(3){display:flex;align-items:center;min-width:0}
  #times{gap:3px}
  #times button{flex:1;min-width:0;white-space:nowrap;font-size:11px;padding:5px 6px;border-radius:9px}
- #brief{grid-column:1/-1;padding:5px 8px;font-size:11px;border-radius:9px}
+ .actions{grid-column:1/-1;gap:5px}
+ .actions button{padding:5px 8px;font-size:11px;border-radius:9px}
  #chat{order:1;flex:1;min-height:0;height:auto;border-radius:16px}
  #log{padding:9px;gap:8px}
  .bot h3{font-size:16px;margin-bottom:5px}
@@ -355,8 +358,10 @@ footer a{color:var(--vio)}
       <select id="nlang" title="Elegir el idioma de las noticias" aria-label="Idioma de las noticias"><option value="es">Noticias en español</option><option value="en">Noticias en inglés</option></select>
     </div>
     <div><h2>Periodo</h2><div class="row" id="times"></div></div>
-    <button type="button" id="calm" aria-pressed="false" title="Oculta las noticias más tensas y deja primero las positivas">🌿 Modo calmado</button>
-    <button type="button" class="go" id="brief" title="Escuchar un resumen de las noticias y el tiempo">▶ Mi resumen del día</button>
+    <div class="actions">
+      <button type="button" id="calm" aria-pressed="false" title="Oculta las noticias más tensas y deja primero las positivas">🌿 Modo calmado</button>
+      <button type="button" class="go" id="brief" title="Escuchar un resumen de las noticias y el tiempo">▶ Mi resumen del día</button>
+    </div>
   </aside>
 </main>
 <footer>
@@ -988,7 +993,7 @@ addEventListener("pagehide",()=>synth?.cancel());
 function calmUi(){
   const en=ui==="en",b=$("calm");
   b.setAttribute("aria-pressed",calm?"true":"false");
-  b.textContent=en?(calm?"🌿 Calm mode: on":"🌿 Calm mode"):(calm?"🌿 Modo calmado: activado":"🌿 Modo calmado");
+  b.textContent=en?(calm?"🌿 Calm mode ✓":"🌿 Calm mode"):(calm?"🌿 Modo calmado ✓":"🌿 Modo calmado");
   b.title=en?"Hides the more tense stories and puts the positive ones first":"Oculta las noticias más tensas y deja primero las positivas";
 }
 $("calm").onclick=()=>{calm=!calm;store.set("calm",calm?"1":"0");calmUi();mem.clear();feed()};
