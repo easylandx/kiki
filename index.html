@@ -274,7 +274,7 @@ footer a{color:var(--vio)}
       <li><strong>🗞️ Portada</strong>: pulsa «📰 Portada» y verás todas las noticias de tu charla maquetadas por secciones, como un periódico de Kiki News hecho para ti. Con «📷 Guardar imagen» te la llevas en PNG.</li>
       <li><strong>🌤️ Tiempo</strong>: escribe una ciudad o pulsa 📍 para compartir tu ubicación. Solo la uso para consultar el tiempo; no la guardo para nada más.</li>
     </ol>
-    <p class="help-care" style="font-size:13.5px;color:var(--ink)" data-en="&lt;strong&gt;💗 I look after your mood&lt;/strong&gt;: I don’t show news about deaths, murders or deadly violence. Staying informed shouldn’t cost you your peace of mind."><strong>💗 Cuido de tu ánimo</strong>: no te muestro noticias sobre muertes, asesinatos ni violencia mortal. Estar informada o informado no debería costarte la calma.</p>
+    <p class="help-care" style="font-size:13.5px;color:var(--ink)" data-en="&lt;strong&gt;💗 I look after your mood&lt;/strong&gt;: I don’t show news about deaths, murders, executions, deadly violence or football. Staying informed shouldn’t cost you your peace of mind."><strong>💗 Cuido de tu ánimo</strong>: no te muestro noticias sobre muertes, asesinatos, ejecuciones, violencia mortal ni fútbol. Estar informada o informado no debería costarte la calma.</p>
     <div class="help-credits">
       <h3 data-en="💛 Thank you to the people behind the journalism">💛 Gracias a quienes hacen el periodismo</h3>
       <p data-en="I don’t write the news: &lt;strong&gt;I only read it&lt;/strong&gt;. All the credit belongs to the teams of journalists, correspondents and photographers who investigate, verify and publish it every day, often in difficult circumstances. These are the sources I consult, with my sincere thanks:">Yo no escribo las noticias: <strong>solo las leo</strong>. Todo el mérito es de los equipos de periodistas, corresponsales y fotógrafos que las investigan, contrastan y publican cada día, muchas veces en circunstancias difíciles. Estas son las fuentes que consulto, con mi más sincero agradecimiento:</p>
@@ -469,7 +469,7 @@ function feedMeta(meta,lang="es"){
   if(lang==="en")return alert+`<p class="feed-meta">📡 Sources consulted: <strong>${active}</strong>${failed?` · ${failed} unavailable`:""}${time?` · Last update: <strong>${esc(time)}</strong>`:""}</p>`;
   return alert+`<p class="feed-meta">📡 Fuentes consultadas: <strong>${active}</strong>${failed?` · ${failed} sin respuesta`:""}${time?` · Última actualización: <strong>${esc(time)}</strong>`:""}</p>`;
 }
-/* Filtro editorial: Kiki no muestra noticias sobre muertes, asesinatos o violencia mortal (ES/EN).
+/* Filtro editorial: Kiki no muestra noticias sobre muertes, asesinatos o violencia mortal (ES/EN); además NOPE oculta ejecuciones y fútbol.
    Se aplica al titular y al extracto, ya normalizados (sin tildes, en minúsculas). Añade o quita palabras aquí. */
 const GRIM=new RegExp("\\b(?:"+[
   "muert[aeo]s?","muri(?:o|eron|endo)","mueren?","muriendo","fallec\\w*","asesin\\w*","homicid\\w*","feminicid\\w*","femicid\\w*","parricid\\w*",
@@ -478,7 +478,15 @@ const GRIM=new RegExp("\\b(?:"+[
   "dead","deaths?","died","dies","dying","kill(?:s|ed|ing|er|ers|ings?)?","murder\\w*","homicides?","manslaughter","slain","stabb\\w*","shot dead",
   "fatal\\w*","massacre\\w*","corpses?","bod(?:y|ies) found","found dead","death toll","lethal","drown\\w*","beheaded","strangl\\w*","mass shooting","casualties","fatalities"
 ].join("|")+")\\b");
-const grim=a=>GRIM.test(norm(String(a?.title||"")+" "+String(a?.description||"")));
+/* Filtro extra: ejecuciones y fútbol (ES/EN). Texto ya normalizado (sin tildes, minúsculas). */
+const NOPE=new RegExp("\\b(?:"+[
+  "ejecuta a","ejecutan a","ejecutaron a","ejecutad[oa]s?","ejecuciones","ejecucion de (?:un|una|la|el|los|las)\\b.*(?:reo|condenad\\w*|preso\\w*)","fusilamient\\w*","pelot[oó]n de fusilamiento","silla electrica","la horca","ahorcad[oa]s?","corredor de la muerte",
+  "execut(?:ed|es|ing)\\b(?! (?:a|the|its|his|her|their) (?:plan|strategy|order|order|trade|deal|contract|budget|project|task|command))","executions?","firing squad","death row","hanged","hanging of",
+  "futbol\\w*","balompie","football","soccer","laliga","la liga","liga de campeones","champions league","europa league","conference league","premier league","bundesliga","serie a","ligue 1","copa del rey","supercopa de espana","eurocopa","mundial de clubes","copa del mundo","uefa","fifa","mls","efl","fa cup",
+  "partido de (?:la )?liga","jornada \\d+ de (?:la )?liga","real madrid","fc barcelona","barcelona - \\w+","atletico de madrid","sevilla fc","real sociedad","athletic club","celta","messi","cristiano ronaldo","mbappe","vinicius","lamine yamal","haaland","bellingham",
+  "gol(?:es)?","golazo","delantero\\w*","portero\\w*","penalti\\w*","fuera de juego","hat-?trick","goalkeeper","striker","midfielder"
+].join("|")+")\\b");
+const grim=a=>{const t=norm(String(a?.title||"")+" "+String(a?.description||""));return GRIM.test(t)||NOPE.test(t)};
 function clean(list){
   const seen=new Set();
   return (Array.isArray(list)?list:[]).filter(a=>{
