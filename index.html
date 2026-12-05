@@ -216,7 +216,7 @@ footer a{color:var(--vio)}
     <button type="button" id="helpClose" class="help-close" title="Cerrar la ayuda" aria-label="Cerrar">✕</button>
     <h2 id="helpTitle">🐾 Cómo funciona Kiki</h2>
     <ol>
-      <li><strong>Elige un tema</strong> para ver noticias de Mundo, Buenas noticias, Tecnología, Economía, Ciencia, Cultura o Deportes.</li>
+      <li><strong>Elige un tema</strong> para ver noticias de Mundo, Tecnología, Economía, Ciencia, Cultura o Deportes.</li>
       <li><strong>Selecciona país e idioma</strong> para ajustar el origen y el idioma de las noticias.</li>
       <li><strong>Elige el periodo</strong>: 1 hora, 24 horas o 7 días. Kiki buscará noticias de ese intervalo.</li>
       <li><strong>Escucha a Kiki</strong>: activa la voz, repite lo último o pausa la lectura cuando quieras.</li>
@@ -314,8 +314,8 @@ const API="https://news.paniaguai.workers.dev"; // Worker Cloudflare: RSS/Atom b
 const MODELS=["openai/gpt-5.4-nano","openai"];
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{return localStorage.getItem("kiki-"+k)??d}catch{return d}},set(k,v){try{localStorage.setItem("kiki-"+k,v)}catch{}}};
-const TOPICS={world:["🌍 Mundo",""],goodnews:["🌱 Buenas noticias",""],technology:["💻 Tecnología","(technology OR tecnologia)"],business:["📈 Economía","(economy OR economia)"],science:["🔬 Ciencia","(science OR ciencia)"],culture:["🎭 Cultura","(culture OR cultura)"],sports:["⚽ Deportes","(sports OR deportes)"]};
-const TOPICS_EN={world:"World",goodnews:"Good news",technology:"Technology",business:"Business",science:"Science",culture:"Culture",sports:"Sports"};
+const TOPICS={world:["🌍 Mundo",""],technology:["💻 Tecnología","(technology OR tecnologia)"],business:["📈 Economía","(economy OR economia)"],science:["🔬 Ciencia","(science OR ciencia)"],culture:["🎭 Cultura","(culture OR cultura)"],sports:["⚽ Deportes","(sports OR deportes)"]};
+const TOPICS_EN={world:"World",technology:"Technology",business:"Business",science:"Science",culture:"Culture",sports:"Sports"};
 const TIMES={"1h":"1 hora","24h":"24 horas","7d":"7 días"};
 let topic=store.get("topic-v2","world"),span=store.get("span","24h"),voiceOn=store.get("voz","1")==="1",busy=false,lastItems=[],history=[];
 if(!TOPICS[topic])topic="world";if(!TIMES[span])span="24h";
@@ -372,9 +372,8 @@ function clean(list){
   }));
 }
 async function news(q=""){
-  // Las preguntas se buscan en todas las noticias, no solo en las buenas
   const p={
-    topic:q&&topic==="goodnews"?"world":topic,
+    topic,
     timespan:span,
     limit:"25",
     lang:$("nlang").value||"es"
@@ -600,7 +599,6 @@ async function briefing(){
 
 /* ── portada Kiki News ── */
 const ART={
-  goodnews:'<circle cx="62" cy="19" r="9" fill="#ffc933"/><path d="M40 60V34" /><path d="M40 43q-21 3-22-18 21-2 22 18zM40 36q0-20 21-20 0 21-21 20z" fill="#8fbf7f"/><path d="M22 60h40"/>',
   world:'<circle cx="42" cy="36" r="23" fill="#bfe0ea"/><path d="M26 25q10-4 14 3t-3 11q-2 9-8 5t-7-9zM48 40q9-5 15 1-4 12-13 14z" fill="#8fbf7f"/><path d="M19 36h46M42 13q-24 23 0 46q24-23 0-46"/>',
   technology:'<rect x="18" y="17" width="48" height="31" rx="3" fill="#bfe0ea"/><path d="M12 56h60l-6-8H18z" fill="#f3a24f"/><path d="M34 27l-7 6 7 6M50 27l7 6-7 6"/>',
   business:'<path d="M16 58V42h11v16zM36 58V32h11v26zM56 58V22h11v36z" fill="#f3a24f"/><path d="M12 58h60M16 31l20-13 10 6 20-13M57 11h9v9"/>',
