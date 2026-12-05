@@ -6,7 +6,7 @@
 <title>Kiki · Tu gata de las noticias — EasyLandX</title>
 <meta name="description" content="Kiki, tu gata presentadora, te lee en voz alta las noticias del tema, país y periodo que elijas.">
 <meta name="theme-color" content="#ffeef0">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;800&family=Playfair+Display:wght@700;900&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#ffeef0;--card:#fffdf9;--ink:#3a2433;--dim:#826576;--vio:#b8325a;--coral:#ffb347;--mint:#d6f0cf;--line:#f5dadd}
 *{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
@@ -150,6 +150,44 @@ footer a{color:var(--vio)}
  aside>div:nth-child(3){grid-column:2}
  #times button{font-size:10px;padding:5px 3px}
 }
+/* portada tipo periódico */
+.paper-btn{padding:4px 11px;font-size:12px;font-weight:600;border-radius:999px;white-space:nowrap;background:var(--ink);border-color:var(--ink);color:#fff}
+.paper-overlay{position:fixed;inset:0;z-index:30;background:#281622b3;display:flex;justify-content:center;padding:18px}
+.paper-win{position:relative;width:min(1040px,100%);height:100%;display:flex;flex-direction:column;background:#fbf6ea;color:#241a1f;border-radius:10px;overflow:hidden;box-shadow:0 24px 70px #0007}
+.paper-close{position:absolute;right:10px;top:10px;z-index:2;width:34px;height:34px;padding:0;border-radius:50%;background:#fbf6ea;border-color:#241a1f}
+.paper-scroll{overflow-y:auto;padding:22px 28px 30px;container-type:inline-size;font-family:"Source Serif 4",Georgia,serif}
+.paper-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;padding:22px 0 12px;border-bottom:4px double #241a1f}
+.paper-cat{width:104px;height:104px;border-radius:50%;background:#ffd3da;border:2px solid #241a1f;overflow:hidden}
+.paper-cat svg{width:100%;height:100%;display:block}.paper-cat .ear,.paper-cat .eye{animation:none}
+.paper-head h2{font:900 clamp(34px,9cqw,84px)/1 "Playfair Display",Georgia,serif;letter-spacing:-.02em;text-transform:none;color:#241a1f;margin:0;white-space:nowrap;text-align:center}
+.paper-date{justify-self:end;text-align:right;font-size:14px;line-height:1.4}.paper-date strong{display:block;text-transform:capitalize}
+.paper-strip{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 14px;padding:6px 0;border-bottom:1px solid #241a1f;font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.paper-grid{columns:3 250px;column-gap:26px;column-rule:1px solid #cfc3b0;padding-top:18px}
+.paper-item{break-inside:avoid;padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid #cfc3b0;overflow-wrap:anywhere}
+.paper-item h3{font:700 19px/1.2 "Playfair Display",Georgia,serif;margin-bottom:6px;overflow-wrap:break-word}
+.paper-item a{color:inherit;text-decoration:none}.paper-item a:hover{text-decoration:underline}
+.paper-item p{font-size:14px;line-height:1.45;text-align:left}
+.paper-item small{display:block;font-size:11px;color:#6d5c64;margin-bottom:7px}
+.paper-art{float:right;width:84px;height:72px;margin:2px 0 6px 10px;border:1px solid #241a1f;background:#f1e8d6;object-fit:cover;filter:sepia(.25)}
+.paper-lead{column-span:all;border-bottom:3px solid #241a1f;padding-bottom:18px;margin-bottom:18px;display:flow-root}
+.paper-lead h3{font-size:clamp(23px,4.4cqw,38px);line-height:1.1}.paper-lead p{font-size:16px}
+.paper-lead .paper-art{width:min(300px,40%);height:200px}
+.paper-empty{text-align:center;padding:46px 10px;font-size:17px}
+@container(max-width:600px){
+ .paper-head{grid-template-columns:auto 1fr;gap:8px 12px;padding-top:30px}
+ .paper-cat{width:64px;height:64px}.paper-date{font-size:12px}
+ .paper-head h2{grid-column:1/-1;grid-row:2;font-size:13cqw}
+ .paper-lead .paper-art{width:110px;height:90px}
+}
+@media(max-width:900px){
+ .paper-btn{font-size:10px;padding:3px 7px}
+ .paper-overlay{padding:6px}.paper-scroll{padding:12px 14px 22px}
+}
+@media(max-width:600px){
+ header{flex-wrap:wrap;row-gap:4px}
+ .head-right{flex-basis:100%;justify-content:space-between}
+ header small{max-width:none}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -157,6 +195,7 @@ footer a{color:var(--vio)}
 <header>
   <div class="logo">🐾 Kiki<span>.</span></div>
   <div class="head-right">
+    <button type="button" id="paperBtn" class="paper-btn" title="Ver la portada de Kiki News con las noticias del chat" aria-haspopup="dialog">📰 Portada</button>
     <small id="clock"></small>
     <button type="button" id="helpBtn" class="help-btn" title="Cómo funciona Kiki" aria-label="Cómo funciona Kiki">❔</button>
     <div class="weatherbar" aria-label="Tiempo actual">
@@ -181,9 +220,24 @@ footer a{color:var(--vio)}
       <li><strong>Respuestas con noticias</strong>: Kiki envía a Pollinations AI los titulares y extractos RSS relacionados con tu pregunta. La respuesta se basa en esas fuentes y muestra debajo los medios, fechas, extractos disponibles y enlaces originales.</li>
       <li><strong>Contexto y límites</strong>: Kiki puede resumir y relacionar varias noticias, pero no significa que haya leído los artículos completos. Si las fuentes no contienen la respuesta, debe indicarlo.</li>
       <li><strong>Mi resumen del día</strong> reúne los titulares principales y el tiempo de tu localidad. No necesita Pollinations para leerlos en voz alta.</li>
+      <li><strong>Portada</strong>: pulsa «📰 Portada» para ver todas las noticias del chat maquetadas como el periódico Kiki News.</li>
       <li><strong>Tiempo</strong>: escribe una ciudad o pulsa 📍 para compartir tu ubicación. Solo se usa para consultar el tiempo.</li>
     </ol>
     <p class="help-note">Consejo: pulsa o mantén el cursor sobre los botones para ver una pequeña explicación. Contrasta siempre la información en el medio original.</p>
+  </section>
+</div>
+<div id="paper" class="paper-overlay" hidden>
+  <section class="paper-win" role="dialog" aria-modal="true" aria-labelledby="paperTitle">
+    <button type="button" id="paperClose" class="paper-close" title="Cerrar la portada" aria-label="Cerrar">✕</button>
+    <div class="paper-scroll" id="paperScroll">
+      <div class="paper-head">
+        <div class="paper-cat" id="paperCat"></div>
+        <h2 id="paperTitle">Kiki News</h2>
+        <div class="paper-date" id="paperDate"></div>
+      </div>
+      <div class="paper-strip" id="paperStrip"></div>
+      <div id="paperBody"></div>
+    </div>
   </section>
 </div>
 <main>
@@ -419,7 +473,7 @@ function add(cls,html){const d=document.createElement("div");d.className=cls;d.i
 function cards(items,lang="es"){
   const readLabel=lang==="en"?"🔊 Read aloud":"🔊 Léemela";
   const explainLabel=lang==="en"?"💬 Explain":"💬 Explícamela";
-  return items.map((a,i)=>`<article class="news"><b>${i+1}</b><div><a href="${esc(safe(a.url))}" target="_blank" rel="noopener">${esc(a.title)}</a><small><strong>${esc(a.src)}</strong> · ${esc(publishedAt(a.date,lang))} · ${esc(when(a.date,lang))}</small>${a.description?`<p class="excerpt">${esc(a.description)}</p>`:""}<a class="original" href="${esc(safe(a.url))}" target="_blank" rel="noopener">${lang==="en"?"Read original ↗":"Leer noticia original ↗"}</a><br><button type="button" class="mini" title="Escuchar esta noticia en voz alta" data-read="${i}">${readLabel}</button><button type="button" class="mini" title="Pedir a Kiki una explicación de esta noticia" data-more="${i}">${explainLabel}</button></div>${/^https:/.test(a.image||"")?`<img src="${esc(a.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</article>`).join("")
+  return items.map((a,i)=>`<article class="news" data-topic="${topic}"><b>${i+1}</b><div><a href="${esc(safe(a.url))}" target="_blank" rel="noopener">${esc(a.title)}</a><small><strong>${esc(a.src)}</strong> · ${esc(publishedAt(a.date,lang))} · ${esc(when(a.date,lang))}</small>${a.description?`<p class="excerpt">${esc(a.description)}</p>`:""}<a class="original" href="${esc(safe(a.url))}" target="_blank" rel="noopener">${lang==="en"?"Read original ↗":"Leer noticia original ↗"}</a><br><button type="button" class="mini" title="Escuchar esta noticia en voz alta" data-read="${i}">${readLabel}</button><button type="button" class="mini" title="Pedir a Kiki una explicación de esta noticia" data-more="${i}">${explainLabel}</button></div>${/^https:/.test(a.image||"")?`<img src="${esc(a.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</article>`).join("")
 }
 function showNews(el,title,items,note,meta=null){
   const lang=$("nlang").value||"es",top=items.slice(0,25);lastItems=top;
@@ -498,7 +552,7 @@ async function ask(q,given){
     const result=await ai(q,sources);
     if(!result.answer)return fail(el,(langErrorPrefix())+result.error);
     const text=result.answer,lang=$("nlang").value||"es";
-    const sourceHtml=sources.length?`<p><small>${lang==="en"?"Sources used by Kiki:":"Fuentes utilizadas por Kiki:"}</small></p>${sources.slice(0,8).map((s,i)=>`<article class="news"><b>${i+1}</b><div><a href="${esc(safe(s.url))}" target="_blank" rel="noopener">${esc(s.title)}</a><small><strong>${esc(s.src)}</strong> · ${esc(publishedAt(s.date,lang))} · ${esc(when(s.date,lang))}</small>${s.description?`<p class="excerpt">${esc(s.description)}</p>`:""}<a class="original" href="${esc(safe(s.url))}" target="_blank" rel="noopener">${lang==="en"?"Read original ↗":"Leer noticia original ↗"}</a></div></article>`).join("")}`:"";
+    const sourceHtml=sources.length?`<p><small>${lang==="en"?"Sources used by Kiki:":"Fuentes utilizadas por Kiki:"}</small></p>${sources.slice(0,8).map((s,i)=>`<article class="news" data-topic="${topic}"><b>${i+1}</b><div><a href="${esc(safe(s.url))}" target="_blank" rel="noopener">${esc(s.title)}</a><small><strong>${esc(s.src)}</strong> · ${esc(publishedAt(s.date,lang))} · ${esc(when(s.date,lang))}</small>${s.description?`<p class="excerpt">${esc(s.description)}</p>`:""}<a class="original" href="${esc(safe(s.url))}" target="_blank" rel="noopener">${lang==="en"?"Read original ↗":"Leer noticia original ↗"}</a></div></article>`).join("")}`:"";
     el.innerHTML=`<p>${esc(text).replace(/\*\*|#/g,"")}</p>${sourceHtml}`;
     show(el);say([{t:text.replace(/[*#]|\[\d+\]/g,"")}]);talkIdle();
   }catch(e){fail(el,e.message)}finally{setBusy(false)}
@@ -522,6 +576,62 @@ async function briefing(){
     talkIdle();
   }finally{setBusy(false)}
 }
+
+/* ── portada Kiki News ── */
+const ART={
+  world:'<circle cx="42" cy="36" r="23" fill="#bfe0ea"/><path d="M26 25q10-4 14 3t-3 11q-2 9-8 5t-7-9zM48 40q9-5 15 1-4 12-13 14z" fill="#8fbf7f"/><path d="M19 36h46M42 13q-24 23 0 46q24-23 0-46"/>',
+  technology:'<rect x="18" y="17" width="48" height="31" rx="3" fill="#bfe0ea"/><path d="M12 56h60l-6-8H18z" fill="#f3a24f"/><path d="M34 27l-7 6 7 6M50 27l7 6-7 6"/>',
+  business:'<path d="M16 58V42h11v16zM36 58V32h11v26zM56 58V22h11v36z" fill="#f3a24f"/><path d="M12 58h60M16 31l20-13 10 6 20-13M57 11h9v9"/>',
+  science:'<path d="M34 14v16L20 56q-2 5 4 5h36q6 0 4-5L50 30V14" fill="#fff"/><path d="M27 45h30l7 12q1 4-4 4H24q-5 0-4-4z" fill="#ff9fb0"/><path d="M29 14h26"/><circle cx="41" cy="52" r="2.5"/><circle cx="50" cy="55" r="1.5"/>',
+  culture:'<path d="M17 18q25 9 50 0v18q-2 22-25 26-23-4-25-26z" fill="#ffd3da"/><path d="M28 33q5-5 10 0M46 33q5-5 10 0M31 45q11 11 22 0"/>',
+  sports:'<circle cx="42" cy="36" r="23" fill="#fff"/><path d="M42 27l10 7-4 11H36l-4-11z" fill="#4a3340"/><path d="M42 27V13M52 34l12-5M48 45l8 12M36 45l-8 12M32 34l-12-5"/>'
+};
+function artwork(t){
+  const box=document.createElement("div");
+  box.innerHTML=`<svg class="paper-art" viewBox="0 0 84 72" aria-hidden="true" fill="none" stroke="#241a1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ART[t]||ART.world}</svg>`;
+  return box.firstChild;
+}
+/* reúne las noticias que hay en el chat: primero la tanda más reciente, sin repetidas */
+function chatNews(){
+  const seen=new Set(),list=[];
+  [...$("log").children].reverse().forEach(block=>block.querySelectorAll(".news").forEach(card=>{
+    const link=card.querySelector("a"),url=link?.getAttribute("href")||"#",title=link?.textContent.trim();
+    const key=url!=="#"?url:norm(title||"");
+    if(!title||seen.has(key))return;
+    seen.add(key);
+    list.push({title,url,meta:card.querySelector("small")?.textContent||"",text:card.querySelector(".excerpt")?.textContent||"",image:card.querySelector("img")?.getAttribute("src")||"",topic:card.dataset.topic});
+  }));
+  return list;
+}
+function paperItem(a,i){
+  const el=document.createElement("article");el.className="paper-item"+(i===0?" paper-lead":"");
+  el.innerHTML=`<h3><a href="${esc(safe(a.url))}" target="_blank" rel="noopener">${esc(a.title)}</a></h3><small>${esc(a.meta)}</small>${a.text?`<p>${esc(a.text)}</p>`:""}`;
+  let art=artwork(a.topic);
+  if(a.image){const img=new Image();img.className="paper-art";img.alt="";img.referrerPolicy="no-referrer";img.onerror=()=>img.replaceWith(artwork(a.topic));img.src=a.image;art=img}
+  el.insertBefore(art,el.querySelector("p")||null);
+  return el;
+}
+function openPaper(){
+  const en=$("nlang").value==="en",loc=en?"en-GB":"es-ES",now=new Date(),list=chatNews();
+  const cat=document.querySelector("#host .stage svg").cloneNode(true);
+  const open=cat.querySelector("#mouth"),smile=cat.querySelector("#smile");
+  open.setAttribute("ry",0);smile.style.opacity=1;
+  cat.querySelectorAll("[id]").forEach(e=>{e.removeAttribute("id");if(e.tagName==="path")e.style.transform=""});
+  $("paperCat").replaceChildren(cat);
+  $("paperDate").innerHTML=`<strong>${esc(now.toLocaleDateString(loc,{weekday:"long"}))}</strong>${esc(now.toLocaleDateString(loc,{day:"numeric",month:"long",year:"numeric"}))}`;
+  const weatherText=$("weatherNow").textContent;
+  $("paperStrip").innerHTML=`<span>${en?"Your news cat":"Tu gata de las noticias"}</span><span>${esc($("city").value)} · ${esc(weatherText)}</span><span>${list.length} ${en?(list.length===1?"story":"stories"):(list.length===1?"noticia":"noticias")}</span>`;
+  const body=$("paperBody");
+  body.className=list.length?"paper-grid":"paper-empty";
+  if(list.length)body.replaceChildren(...list.map(paperItem));
+  else body.textContent=en?"No stories in the chat yet. Pick a topic and open the front page again.":"Todavía no hay noticias en el chat. Elige un tema y vuelve a abrir la portada.";
+  $("paper").hidden=false;$("paperScroll").scrollTop=0;$("paperClose").focus();
+}
+function closePaper(){$("paper").hidden=true;$("paperBtn").focus()}
+$("paperBtn").onclick=openPaper;
+$("paperClose").onclick=closePaper;
+$("paper").onclick=e=>{if(e.target===$("paper"))closePaper()};
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("paper").hidden)closePaper()});
 
 /* ── controles ── */
 function options(box,data,get,set){
