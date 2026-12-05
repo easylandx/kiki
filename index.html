@@ -1082,5 +1082,47 @@ feed();
 <script>
 document.getElementById("waBtn").addEventListener("click",e=>{const a=e.currentTarget,en=document.documentElement.lang.startsWith("en")||document.getElementById("uiLang").dataset.ui==="en";const mob=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);if(mob)a.removeAttribute("target");else a.target="_blank";a.href=(mob?"whatsapp://send?text=":"https://web.whatsapp.com/send?text=")+encodeURIComponent(en?'Meow! 🐱 You should try Kiki, a kitten that reads you the news out loud: https://easylandx.github.io/kiki/':'¡Miau! 🐱 Te recomiendo Kiki, una gatita que te lee las noticias en voz alta: https://easylandx.github.io/kiki/')});
 </script>
+<style>
+.stage{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.stage.purr svg{animation:purr .12s linear 6}
+@keyframes purr{25%{transform:translateX(1.5px)}75%{transform:translateX(-1.5px)}}
+.stage .heart{position:absolute;pointer-events:none;z-index:3}
+.stage .heart{top:18%;font-size:24px;animation:heart 1s ease-out forwards}
+@keyframes heart{to{transform:translateY(-34px);opacity:0}}
+</style>
+<script>
+(()=>{
+  const stage=document.querySelector("#host .stage"),state=document.getElementById("state");
+  let count=0,ac,before=null,timer;
+  const en=()=>document.documentElement.lang.startsWith("en");
+  function sound(){
+    if(document.getElementById("vbtn").getAttribute("aria-pressed")==="false")return;
+    try{
+      ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+      const t=ac.currentTime,d=.8,o=ac.createOscillator(),g=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();
+      o.type="sawtooth";
+      o.frequency.setValueAtTime(75,t);o.frequency.exponentialRampToValueAtTime(65,t+d);
+      g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+      l.frequency.value=24;lg.gain.value=.08;l.connect(lg).connect(g.gain);
+      o.connect(g).connect(ac.destination);o.start(t);l.start(t);o.stop(t+d);l.stop(t+d);
+    }catch(e){}
+  }
+  function note(text){
+    if(before===null)before=state.textContent;
+    state.textContent=text;clearTimeout(timer);
+    timer=setTimeout(()=>{if(state.textContent===text)state.textContent=before;before=null},2200);
+  }
+  function add(html){const n=document.createElement("div");n.innerHTML=html;const el=n.firstElementChild;stage.appendChild(el);setTimeout(()=>el.remove(),1000)}
+  function pet(){
+    count=count%6+1;
+    stage.classList.remove("purr");void stage.offsetWidth;stage.classList.add("purr");
+    add(`<span class="heart" style="left:${15+Math.random()*65}%">💗</span>`);
+    note("Prrrr"+"r".repeat(count)+"…");sound();
+  }
+  stage.tabIndex=0;stage.setAttribute("role","button");stage.setAttribute("aria-label","Acariciar a Kiki / Pet Kiki");
+  stage.addEventListener("click",pet);
+  stage.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pet()}});
+})();
+</script>
 </body>
 </html>
