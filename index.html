@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="es-ES">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kiki · Tu gata de las noticias — EasyLandX</title>
+<meta name="description" content="Kiki, tu gata presentadora, te lee en voz alta las noticias del tema, país y periodo que elijas.">
+<meta name="theme-color" content="#ffeef0">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffeef0;--card:#fffdf9;--ink:#3a2433;--dim:#826576;--vio:#b8325a;--coral:#ffb347;--mint:#d6f0cf;--line:#f5dadd}
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+body{font:400 15px/1.5 Outfit,system-ui,sans-serif;background:var(--bg);color:var(--ink);height:100dvh;display:flex;flex-direction:column;padding:14px;gap:12px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:9px 14px;font-weight:500}
+button:hover{border-color:var(--vio)}button:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:3px solid var(--vio);outline-offset:2px}
+header{display:flex;justify-content:space-between;align-items:center;padding:0 6px;gap:8px;flex:none}
+.head-right{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{font-weight:800;font-size:24px;letter-spacing:-.04em}.logo span{color:var(--coral)}
+header small{color:var(--dim);white-space:nowrap}
+.help-btn{padding:4px 8px;font-size:11px;border-radius:999px;white-space:nowrap;background:#fffdf9}
+.help-overlay{position:fixed;inset:0;z-index:20;background:#28162299;display:grid;place-items:center;padding:16px}
+.help-dialog{position:relative;width:min(560px,100%);max-height:min(82dvh,720px);overflow:auto;background:var(--card);border-radius:20px;padding:22px 22px 18px;box-shadow:0 18px 60px #32132644}
+.help-dialog h2{font-size:19px;letter-spacing:0;text-transform:none;color:var(--ink);margin:0 36px 12px 0}
+.help-dialog ol{padding-left:22px;display:grid;gap:8px;font-size:13px;line-height:1.45}
+.help-dialog li::marker{color:var(--vio);font-weight:800}
+.help-note{font-size:12px;color:var(--dim);margin-top:14px;line-height:1.45}
+.help-close{position:absolute;right:12px;top:12px;padding:5px 9px;border-radius:50%}
+
+.weatherbar{display:flex;align-items:center;gap:4px;background:#fff9f5;border:1px solid var(--line);border-radius:999px;padding:2px 5px 2px 9px;font-size:12px;white-space:nowrap}
+.weatherbar #weatherNow{font-weight:600}
+.weatherbar input{width:105px;min-width:0;border:0;background:transparent;padding:3px 4px;font-size:12px;outline:none}
+.weatherbar button{border:0;background:transparent;padding:3px 5px;font-size:15px}
+main{flex:1;min-height:0;display:grid;grid-template-columns:280px minmax(0,1fr) 260px;gap:12px}
+.box{background:var(--card);border-radius:26px;min-height:0;box-shadow:0 10px 30px #8a2a4a14}
+/* avatar */
+#host{display:flex;flex-direction:column;align-items:center;text-align:center;padding:20px 16px;gap:10px;overflow:auto}
+.stage{width:100%;max-width:230px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 35%,#fff 0,#ffd3da 75%);position:relative;flex:none}
+.stage svg{width:100%;height:100%;border-radius:50%;display:block}
+.ear{transform-box:fill-box;transform-origin:50% 100%;animation:twitch 5s infinite}.ear.r{animation-delay:1.7s}
+@keyframes twitch{0%,86%,94%,100%{transform:rotate(0)}90%{transform:rotate(-8deg)}}
+.talking .stage{animation:ring 1.2s infinite}
+@keyframes ring{0%{box-shadow:0 0 0 0 #b8325a66}100%{box-shadow:0 0 0 18px #b8325a00}}
+#head{transform-origin:120px 190px;animation:idle 6s ease-in-out infinite}
+.talking #head{animation-duration:2.2s}
+@keyframes idle{25%{transform:rotate(1.8deg)}75%{transform:rotate(-1.8deg)}}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+#host h1{font-size:30px;font-weight:800;line-height:1}
+#state{color:var(--dim);font-size:13px;min-height:20px}
+.bars{display:flex;gap:4px;height:26px;align-items:center}
+.bars i{width:5px;height:5px;border-radius:4px;background:var(--vio);transition:height .1s}
+#caption{font-size:13.5px;background:var(--bg);border-radius:16px;padding:10px 12px;width:100%;min-height:64px}
+.voice{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#vbtn[aria-pressed="true"]{background:var(--vio);border-color:var(--vio);color:#fff}
+/* chat */
+#chat{display:flex;flex-direction:column;overflow:hidden}
+#log{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:14px}
+.me{align-self:flex-end;background:var(--vio);color:#fff;padding:9px 15px;border-radius:20px 20px 4px 20px;max-width:85%;overflow-wrap:anywhere}
+.bot{align-self:stretch;overflow-wrap:anywhere}
+.bot h3{font-size:19px;line-height:1.25;margin-bottom:8px}
+.bot p{margin-bottom:8px}.bot ul{margin:0 0 8px 18px}
+.bot a{color:var(--vio)}
+.news{display:flex;gap:12px;border:1px solid var(--line);border-radius:18px;padding:12px;margin-top:8px;transition:.2s}
+.news.now{border-color:var(--vio);background:#fff1f3}
+.news>b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--mint);display:grid;place-items:center;font-size:13px}
+.news div{min-width:0;flex:1}
+.news a{display:block;color:var(--ink);font-weight:600;text-decoration:none;line-height:1.3}
+.news small{color:var(--dim);display:block;margin:3px 0 6px;line-height:1.45}
+.news .original{display:inline-block!important;font-size:12px;font-weight:600;color:var(--vio);margin:0 0 5px;text-decoration:none}
+.news .excerpt{font-size:13px;line-height:1.45;color:var(--dim);margin:3px 0 8px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.feed-meta{font-size:12px;color:var(--dim);background:#fff4f5;border:1px solid var(--line);border-radius:12px;padding:8px 11px;margin:0 0 10px;line-height:1.45}
+.feed-meta strong{color:var(--ink)}
+.news img{width:76px;height:64px;object-fit:cover;border-radius:12px;flex:none}
+.mini{font-size:12px;padding:3px 10px;border-radius:99px;margin-right:4px}
+form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+form input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:12px 15px}
+.go{background:var(--coral);border-color:var(--coral);color:#3a2206;font-weight:600}
+#mic.on{background:var(--mint)}
+/* panel */
+aside{padding:18px;overflow:auto;display:flex;flex-direction:column;gap:16px}
+h2{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.row{display:flex;gap:6px}.row>button{flex:1;padding:8px 4px;font-size:13.5px}
+.opt[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+select,aside input{width:100%;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:9px 11px}
+select+select{margin-top:7px}
+footer{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--dim)}
+footer a{color:var(--vio)}
+@media(max-width:900px){
+ body{height:auto;min-height:100dvh;padding:10px}
+ main{display:flex;flex-direction:column}
+ #host{display:grid;grid-template-columns:96px 1fr;text-align:left;padding:12px;gap:6px 12px;position:sticky;top:6px;z-index:2}
+ .stage{grid-row:span 3;width:96px;align-self:center}
+ #host h1{font-size:22px}.bars{display:none}
+ #caption{grid-column:1/-1;min-height:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .voice{justify-content:flex-start}.voice button{font-size:12px;padding:6px 10px}
+ aside{order:1}#chat{order:2;height:72dvh}
+ .grid{display:flex;overflow-x:auto}.grid button{white-space:nowrap}
+}
+@media(max-width:900px){
+ body{height:100dvh;min-height:0;padding:6px;gap:6px;overflow:hidden}
+ header{padding:0 3px;min-height:34px}
+ .logo{font-size:19px}
+ .head-right{gap:3px;flex:1;justify-content:flex-end}
+ .help-btn{font-size:10px;padding:3px 6px}
+ header small{max-width:76px}
+ header small{font-size:10px;max-width:118px;overflow:hidden;text-overflow:ellipsis}
+ .weatherbar{gap:2px;padding:1px 4px 1px 7px;font-size:11px}
+ .weatherbar input{width:58px;font-size:11px}
+ .weatherbar button{font-size:13px;padding:2px}
+ main{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+ #host{display:grid}
+ aside{order:0;flex:none;padding:6px 7px;overflow:visible;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 7px;border-radius:14px}
+ aside>div{min-width:0}
+ aside>div:first-child{grid-column:1/-1}
+ aside h2{display:none}
+ aside .grid{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:1px}
+ aside .grid::-webkit-scrollbar{display:none}
+ aside .grid button{flex:none;white-space:nowrap;font-size:11px;line-height:1.15;padding:5px 8px;border-radius:999px}
+ aside>div:first-child p{display:none}
+ aside>div:nth-child(2){display:flex;gap:4px}
+ aside>div:nth-child(2) select{width:auto;min-width:0;flex:1;padding:5px 20px 5px 7px;font-size:11px;border-radius:9px}
+ aside>div:nth-child(2) select+select{margin-top:0}
+ aside>div:nth-child(3){display:flex;align-items:center;min-width:0}
+ #times{gap:3px}
+ #times button{flex:1;min-width:0;white-space:nowrap;font-size:11px;padding:5px 6px;border-radius:9px}
+ #brief{grid-column:1/-1;padding:5px 8px;font-size:11px;border-radius:9px}
+ #chat{order:1;flex:1;min-height:0;height:auto;border-radius:16px}
+ #log{padding:9px;gap:8px}
+ .bot h3{font-size:16px;margin-bottom:5px}
+ .news{gap:7px;padding:8px;margin-top:6px;border-radius:12px}
+ .news>b{width:22px;height:22px;font-size:11px}
+ .news small{font-size:10px;margin:2px 0 4px}
+ .news .excerpt{font-size:12px;line-height:1.35;margin:2px 0 5px}
+ .news img{width:58px;height:52px}
+ .news .original{font-size:11px}
+ .mini{font-size:10px;padding:2px 7px}
+ form{padding:7px;gap:5px}
+ form input{padding:9px 10px}
+ form button{padding:7px 9px;font-size:12px}
+ footer{display:none}
+}
+@media(max-width:430px){
+ header small{max-width:62px}
+ .weatherbar input{width:48px}
+ aside{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ aside>div:nth-child(2){grid-column:1}
+ aside>div:nth-child(3){grid-column:2}
+ #times button{font-size:10px;padding:5px 3px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🐾 Kiki<span>.</span></div>
+  <div class="head-right">
+    <small id="clock"></small>
+    <button type="button" id="helpBtn" class="help-btn" title="Abrir la ayuda: cómo usar Kiki" aria-label="Ayuda">❔ Ayuda</button>
+    <div class="weatherbar" aria-label="Tiempo actual">
+      <span id="weatherNow" title="Tiempo actual">🌤️ --°</span>
+      <input id="city" title="Escribe una localidad para consultar el tiempo" list="cityList" aria-label="Lugar para el tiempo" value="Madrid" placeholder="Localidad">
+      <datalist id="cityList"><option value="Madrid"><option value="Tres Cantos"><option value="Barcelona"><option value="Valencia"><option value="Sevilla"><option value="Málaga"><option value="Vera"><option value="London"><option value="New York"></datalist>
+      <button type="button" id="locate" title="Usar mi ubicación para consultar el tiempo cercano" aria-label="Usar mi ubicación">📍</button>
+    </div>
+  </div>
+</header>
+<div id="helpPanel" class="help-overlay" hidden>
+  <section class="help-dialog" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <button type="button" id="helpClose" class="help-close" title="Cerrar la ayuda" aria-label="Cerrar">✕</button>
+    <h2 id="helpTitle">🐾 Cómo funciona Kiki</h2>
+    <ol>
+      <li><strong>Elige un tema</strong> para ver noticias de Mundo, Tecnología, Economía, Ciencia, Cultura o Deportes.</li>
+      <li><strong>Selecciona país e idioma</strong> para ajustar el origen y el idioma de las noticias.</li>
+      <li><strong>Elige el periodo</strong>: 1 hora, 24 horas o 7 días. Kiki buscará noticias de ese intervalo.</li>
+      <li><strong>Escucha a Kiki</strong>: activa la voz, repite lo último o pausa la lectura cuando quieras.</li>
+      <li><strong>Abre cada noticia</strong> con su titular o «Leer noticia original». Verás el medio, la fecha, su antigüedad y un breve extracto cuando esté disponible.</li>
+      <li><strong>Pregunta a Kiki</strong> escribiendo en el cuadro inferior. También puedes usar el micrófono para dictar.</li>
+      <li><strong>Mi resumen del día</strong> reúne los titulares principales y el tiempo de tu localidad.</li>
+      <li><strong>Tiempo</strong>: escribe una ciudad o pulsa 📍 para compartir tu ubicación. Solo se usa para consultar el tiempo.</li>
+    </ol>
+    <p class="help-note">Consejo: pulsa o mantén el cursor sobre los botones para ver una pequeña explicación. Contrasta siempre la información en el medio original.</p>
+  </section>
+</div>
+<main>
+  <section class="box" id="host" aria-label="Gata presentadora">
+    <div class="stage">
+      <svg viewBox="0 0 240 240" role="img" aria-label="Kiki, gata presentadora">
+        <path d="M48 240c5-48 36-66 72-66s67 18 72 66z" fill="#f3a24f"/>
+        <ellipse cx="120" cy="226" rx="30" ry="38" fill="#fff6e8"/>
+        <g id="head">
+          <g class="ear"><path d="M55 100L48 30l60 34z" fill="#f3a24f"/><path d="M62 82l-4-36 33 19z" fill="#ff9fb0"/></g>
+          <g class="ear r"><path d="M185 100l7-70-60 34z" fill="#4a3340"/><path d="M178 82l4-36-33 19z" fill="#ff9fb0"/></g>
+          <ellipse cx="120" cy="116" rx="76" ry="66" fill="#fff6e8"/>
+          <path d="M45 105c5-36 35-57 70-55-3 25-28 51-70 55z" fill="#f3a24f"/>
+          <path d="M195 105c-4-30-26-52-58-55 2 27 22 49 58 55z" fill="#4a3340"/>
+          <g stroke="#4a3340" stroke-width="3.5" fill="none" stroke-linecap="round"><path id="browL" d="M82 82q8-5 17-1"/><path id="browR" d="M141 81q9-4 17 1"/></g>
+          <g class="eye"><ellipse cx="91" cy="107" rx="13" ry="16" fill="#2f2230"/><circle cx="96" cy="100" r="5" fill="#fff"/><circle cx="87" cy="114" r="2.5" fill="#fff"/></g>
+          <g class="eye"><ellipse cx="149" cy="107" rx="13" ry="16" fill="#2f2230"/><circle cx="154" cy="100" r="5" fill="#fff"/><circle cx="145" cy="114" r="2.5" fill="#fff"/></g>
+          <circle cx="69" cy="135" r="10" fill="#ff7f93" opacity=".4"/><circle cx="171" cy="135" r="10" fill="#ff7f93" opacity=".4"/>
+          <path d="M112 128h16l-8 9z" fill="#e8617a"/>
+          <path id="smile" d="M102 144q9 11 18-5 9 16 18 5" stroke="#4a3340" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse id="mouth" cx="120" cy="150" rx="13" ry="0" fill="#8c2f45"/>
+          <g stroke="#a98f8a" stroke-width="2" stroke-linecap="round"><path d="M70 143L30 137M71 152L34 160M170 143l40-6M169 152l37 8"/></g>
+          <path d="M82 170q38 18 76 0" stroke="#d9364f" stroke-width="8" fill="none" stroke-linecap="round"/>
+          <circle cx="120" cy="185" r="9" fill="#ffc933"/><path d="M113 185h14M120 187v5" stroke="#8a6200" stroke-width="2"/>
+        </g>
+      </svg>
+    </div>
+    <h1>Kiki</h1>
+    <div id="state">Lista para contarte la actualidad</div>
+    <div class="bars" id="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="voice">
+      <button type="button" id="vbtn" title="Activar o desactivar la lectura en voz alta" aria-pressed="true">🔊 Voz activada</button>
+      <button type="button" id="replay" title="Volver a escuchar la última lectura">↻ Repetir</button>
+      <button type="button" id="hush" title="Pausar la voz o continuar la lectura">⏸ Pausa</button>
+    </div>
+    <div id="caption">¡Miau! Elige un tema y te lo leo en voz alta.</div>
+  </section>
+
+  <section class="box" id="chat">
+    <div id="log" aria-live="polite"></div>
+    <form id="f">
+      <input id="q" title="Escribe una pregunta sobre la actualidad" placeholder="Pregúntale a Kiki…" aria-label="Tu pregunta" maxlength="200" autocomplete="off">
+      <button type="button" id="mic" title="Dictar tu pregunta con el micrófono" aria-label="Dictar por voz">🎙</button>
+      <button class="go" id="send" title="Enviar tu pregunta a Kiki">Enviar</button>
+    </form>
+  </section>
+
+  <aside class="box">
+    <div><h2>Tema</h2><div class="grid" id="topics"></div></div>
+    <div><h2>País</h2>
+      <select id="country" title="Filtrar las noticias por país" aria-label="País"><option value="ES">España</option><option value="">Todo el mundo</option><option value="US">Estados Unidos</option><option value="GB">Reino Unido</option><option value="FR">Francia</option><option value="DE">Alemania</option><option value="IT">Italia</option><option value="MX">México</option><option value="AR">Argentina</option><option value="CO">Colombia</option><option value="CL">Chile</option></select>
+      <select id="nlang" title="Elegir el idioma de las noticias" aria-label="Idioma de las noticias"><option value="es">Noticias en español</option><option value="en">Noticias en inglés</option></select>
+    </div>
+    <div><h2>Periodo</h2><div class="row" id="times"></div></div>
+    <button type="button" class="go" id="brief" title="Escuchar un resumen de las noticias y el tiempo">▶ Mi resumen del día</button>
+  </aside>
+</main>
+<footer>
+  <span>© EasyLandX · Kiki</span>
+  <a href="https://www.instagram.com/kiki.gatonoticias" target="_blank" rel="noopener">Instagram @kiki.gatonoticias</a>
+  <span>Noticias: BBC · DW · El País · France 24 · Euronews · CNN · The Guardian · NPR · Contrasta siempre en la fuente original</span>
+</footer>
+
+<script>
+"use strict";
+const API="https://news.paniaguai.workers.dev"; // Worker Cloudflare: RSS/Atom bilingüe + filtros + Wikipedia + Pollinations AI
+const MODELS=["openai/gpt-5.4-nano","openai"];
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{return localStorage.getItem("kiki-"+k)??d}catch{return d}},set(k,v){try{localStorage.setItem("kiki-"+k,v)}catch{}}};
+const TOPICS={world:["🌍 Mundo",""],technology:["💻 Tecnología","(technology OR tecnologia)"],business:["📈 Economía","(economy OR economia)"],science:["🔬 Ciencia","(science OR ciencia)"],culture:["🎭 Cultura","(culture OR cultura)"],sports:["⚽ Deportes","(sports OR deportes)"]};
+const TIMES={"1h":"1 hora","24h":"24 horas","7d":"7 días"};
+let topic=store.get("topic-v2","world"),span=store.get("span","24h"),voiceOn=store.get("voz","1")==="1",busy=false,lastItems=[],history=[];
+if(!TOPICS[topic])topic="world";if(!TIMES[span])span="24h";
+
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safe=u=>/^https?:\/\//i.test(u||"")?u:"#";
+const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function req(url,opt={},ms=15000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+  try{const r=await fetch(url,{...opt,signal:c.signal}),j=await r.json().catch(()=>null);if(!r.ok||!j)throw new Error("HTTP "+r.status);return j}finally{clearTimeout(t)}}
+
+/* ── noticias: RSS y Atom a través del Worker de Kiki ── */
+const mem=new Map();
+function when(v,lang="es"){
+  if(!v)return "";
+  const d=new Date(v);
+  if(isNaN(d))return "";
+  const m=Math.max(0,Math.round((Date.now()-d.getTime())/60000));
+  if(lang==="en")return m<60?`${m} min ago`:m<1440?`${Math.round(m/60)} h ago`:`${Math.round(m/1440)} days ago`;
+  return m<60?`hace ${m} min`:m<1440?`hace ${Math.round(m/60)} h`:`hace ${Math.round(m/1440)} días`;
+}
+function publishedAt(v,lang="es"){
+  if(!v)return lang==="en"?"Publication date unavailable":"Fecha de publicación no disponible";
+  const d=new Date(v);
+  if(isNaN(d))return lang==="en"?"Publication date unavailable":"Fecha de publicación no disponible";
+  return d.toLocaleString(lang==="en"?"en-GB":"es-ES",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+}
+function feedMeta(meta,lang="es"){
+  const feeds=Array.isArray(meta?.sources)?meta.sources:[];
+  const active=new Set(feeds.filter(x=>x?.ok).map(x=>x.source).filter(Boolean)).size;
+  const failed=feeds.filter(x=>!x?.ok).length;
+  const updated=meta?.fetchedAt?new Date(meta.fetchedAt):null;
+  const time=updated&&!isNaN(updated)?updated.toLocaleTimeString(lang==="en"?"en-GB":"es-ES",{hour:"2-digit",minute:"2-digit"}):"";
+  if(!active&&!time)return "";
+  if(lang==="en")return `<p class="feed-meta">📡 Sources consulted: <strong>${active}</strong>${failed?` · ${failed} unavailable`:""}${time?` · Last update: <strong>${esc(time)}</strong>`:""}</p>`;
+  return `<p class="feed-meta">📡 Fuentes consultadas: <strong>${active}</strong>${failed?` · ${failed} sin respuesta`:""}${time?` · Última actualización: <strong>${esc(time)}</strong>`:""}</p>`;
+}
+function clean(list){
+  const seen=new Set();
+  return (Array.isArray(list)?list:[]).filter(a=>{
+    if(!a?.title||!a?.url||!/^https?:\/\//i.test(a.url))return false;
+    const k=norm(a.title).slice(0,70);
+    if(seen.has(k))return false;
+    seen.add(k);
+    return true;
+  }).map(a=>({
+    title:String(a.title).trim(),
+    url:a.url,
+    src:a.source||"News source",
+    date:a.published||"",
+    image:a.image||"",
+    description:String(a.description||"").trim().slice(0,400)
+  }));
+}
+async function news(q=""){
+  const p={
+    topic,
+    timespan:span,
+    limit:"25",
+    lang:$("nlang").value||"es"
+  };
+  if($("country").value)p.country=$("country").value;
+  if(q)p.q=q;
+
+  const key=new URLSearchParams(p).toString();
+  const hit=mem.get(key);
+  if(hit&&Date.now()-hit.at<3*60*1000)return {items:hit.items,fetchedAt:hit.fetchedAt,sources:hit.sources};
+
+  let data;
+  try{
+    data=await req(API+"/news?"+key,{headers:{Accept:"application/json"}},20000);
+    if(!Array.isArray(data.articles))throw new Error(data?.error?.message||"El Worker no ha devuelto artículos.");
+  }catch(e){
+    let old=null;
+    try{old=JSON.parse(store.get("rss-news:n:"+key,"null"))}catch{}
+    if(Array.isArray(old)&&old.length)return {items:clean(old),saved:true,fetchedAt:"",sources:[]};
+    throw new Error("No se han podido cargar las noticias. "+(e.message||"Comprueba el Worker y vuelve a intentarlo."));
+  }
+
+  const items=clean(data.articles);
+  const fetchedAt=data.fetchedAt||new Date().toISOString();
+  const sources=Array.isArray(data.sources)?data.sources:[];
+  if(items.length){
+    mem.set(key,{at:Date.now(),items,fetchedAt,sources});
+    store.set("rss-news:n:"+key,JSON.stringify(items));
+  }
+  return {items,fetchedAt,sources};
+}
+
+/* ── el tiempo (Open-Meteo) ── */
+const SKY=c=>c===0?"☀️":c<=3?"⛅":c<=48?"🌫️":c<=67?"🌧️":c<=77?"❄️":c<=86?"🌦️":"⛈️";
+async function weather(city,coords=null){
+  let p;
+  if(coords){p={latitude:coords.latitude,longitude:coords.longitude,name:"Mi ubicación"}}
+  else{
+    const g=await req("https://geocoding-api.open-meteo.com/v1/search?count=1&language=es&name="+encodeURIComponent(city));
+    p=g.results?.[0];if(!p)return null;
+  }
+  const w=await req(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&current=temperature_2m,weather_code,cloud_cover&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=4`);
+  const n=Math.round,d=w.daily,cloud=w.current.cloud_cover;
+  return{place:p.name,temperature:n(w.current.temperature_2m),emoji:SKY(w.current.weather_code),cloud,
+    now:`En ${p.name} hay ahora ${n(w.current.temperature_2m)} grados, ${SKY(w.current.weather_code)} y ${cloud}% de nubosidad.`,
+    days:d.time.map((t,i)=>`${new Date(t+"T12:00").toLocaleDateString("es-ES",{weekday:"long",day:"numeric"})}: de ${n(d.temperature_2m_min[i])} a ${n(d.temperature_2m_max[i])} grados, ${SKY(d.weather_code[i])}, lluvia ${d.precipitation_probability_max[i]??0} %`)};
+}
+async function refreshWeather(city=$("city").value,coords=null){
+  try{const w=await weather(city.trim()||"Madrid",coords);if(!w)return;
+    $("weatherNow").textContent=`${w.emoji} ${w.temperature}° · ☁️ ${w.cloud}%`;
+    $("weatherNow").title=`${w.place}: ${w.now}`;
+    $("city").value=w.place;store.set("city",w.place);
+  }catch{$("weatherNow").textContent="🌤️ --°"}
+}
+function useLocation(){
+  if(!navigator.geolocation){refreshWeather();return}
+  $("weatherNow").textContent="📍 …";
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const coords={latitude:pos.coords.latitude,longitude:pos.coords.longitude};
+    refreshWeather("Mi ubicación",coords);
+  },()=>refreshWeather(),{enableHighAccuracy:false,timeout:8000,maximumAge:600000});
+}
+
+/* ── voz y animación de Kiki ── */
+const synth=window.speechSynthesis;let run=0,lastSpeech=[],mouthT=null,paused=false,keep=null;
+function mouth(open){
+  $("mouth").setAttribute("ry",open);$("mouth").setAttribute("rx",open?9+Math.random()*6:13);
+  $("smile").style.opacity=open?0:1;
+  const lift=open>8?-3:0;$("browL").style.transform=$("browR").style.transform=`translateY(${lift}px)`;
+  [...$("bars").children].forEach(b=>b.style.height=(open?5+Math.random()*21:5)+"px");
+}
+function talking(on,label){
+  $("host").classList.toggle("talking",on);$("state").textContent=label||(on?"Hablando…":"Lista para contarte la actualidad");
+  clearInterval(mouthT);mouthT=null;
+  if(on)mouthT=setInterval(()=>mouth(Math.random()<.18?1:2+Math.random()*10),110);else mouth(0);
+}
+function hush(){run++;paused=false;$("hush").textContent="⏸ Pausa";clearInterval(keep);synth?.cancel();talking(false);document.querySelectorAll(".news.now").forEach(e=>e.classList.remove("now"))}
+/* parts: [{t:texto, el:tarjeta, lang}] — se lee por frases para que la voz no se corte */
+function say(parts){
+  hush();lastSpeech=parts;
+  if(!voiceOn){$("caption").textContent=parts[0]?.t||"";return}
+  if(!synth){$("state").textContent="Este navegador muestra el texto sin audio";return}
+  const my=run,queue=parts.flatMap(p=>(p.t.match(/[^.!?…]+[.!?…]*(\s|$)|.+$/g)||[p.t]).map(t=>({...p,t:t.trim()}))).filter(p=>p.t);
+  let i=0;
+  const next=()=>{
+    if(my!==run)return;
+    document.querySelectorAll(".news.now").forEach(e=>e.classList.remove("now"));
+    const p=queue[i++];if(!p){talking(false);return}
+    const u=new SpeechSynthesisUtterance(p.t),code=p.lang==="en"?"en-GB":"es-ES",vs=synth.getVoices();
+    const same=vs.filter(v=>v.lang.replace("_","-")===code);
+    const v=same.find(v=>/elvira|monica|mónica|helena|laura|female|google/i.test(v.name))||same[0]||vs.find(v=>v.lang.startsWith(code.slice(0,2)));
+    u.lang=code;if(v)u.voice=v;u.rate=1.03;u.pitch=1.25;
+    u.onstart=()=>{if(my!==run)return;talking(true);$("caption").textContent=p.t;if(p.el){p.el.classList.add("now");show(p.el)}};
+    u.onboundary=()=>{if(my===run)mouth(10)};
+    u.onend=next;
+    u.onerror=e=>{if(my!==run)return;if(e.error==="not-allowed"){talking(false,"Pulsa «Repetir» para escucharme")}else next()};
+    keep=u;synth.speak(u);
+  };
+  setTimeout(next,60);
+}
+
+/* ── chat ── */
+/* desplaza solo el chat, sin mover la página */
+function show(el){const l=$("log");l.scrollTo({top:l.scrollTop+el.getBoundingClientRect().top-l.getBoundingClientRect().top-12,behavior:"smooth"})}
+function add(cls,html){const d=document.createElement("div");d.className=cls;d.innerHTML=html;$("log").appendChild(d);show(d);return d}
+function cards(items,lang="es"){
+  const readLabel=lang==="en"?"🔊 Read aloud":"🔊 Léemela";
+  const explainLabel=lang==="en"?"💬 Explain":"💬 Explícamela";
+  return items.map((a,i)=>`<article class="news"><b>${i+1}</b><div><a href="${esc(safe(a.url))}" target="_blank" rel="noopener">${esc(a.title)}</a><small><strong>${esc(a.src)}</strong> · ${esc(publishedAt(a.date,lang))} · ${esc(when(a.date,lang))}</small>${a.description?`<p class="excerpt">${esc(a.description)}</p>`:""}<a class="original" href="${esc(safe(a.url))}" target="_blank" rel="noopener">${lang==="en"?"Read original ↗":"Leer noticia original ↗"}</a><br><button type="button" class="mini" title="Escuchar esta noticia en voz alta" data-read="${i}">${readLabel}</button><button type="button" class="mini" title="Pedir a Kiki una explicación de esta noticia" data-more="${i}">${explainLabel}</button></div>${/^https:/.test(a.image||"")?`<img src="${esc(a.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</article>`).join("")
+}
+function showNews(el,title,items,note,meta=null){
+  const lang=$("nlang").value||"es",top=items.slice(0,25);lastItems=top;
+  const heading=lang==="en"&&title==="Tu resumen del día"?"Your daily briefing":title;
+  el.innerHTML=`<h3>${esc(heading)}</h3>${feedMeta(meta,lang)}${note?`<p>${esc(note)}</p>`:""}${cards(top,lang)}`;
+  el.onclick=e=>{const b=e.target.closest("button");if(!b)return;
+    if(b.dataset.read!==undefined){const a=top[b.dataset.read];voice(true);say([{t:lang==="en"?`${a.title}. Published by ${a.src}.`:`${a.title}. Publicado por ${a.src}.`,el:b.closest(".news"),lang}])}
+    if(b.dataset.more!==undefined){const a=top[b.dataset.more];ask(lang==="en"?"Explain this story: "+a.title:"Explícame esta noticia: "+a.title,[a])}};
+  show(el);
+  const els=el.querySelectorAll(".news");
+  say([{t:(lang==="en"?"Latest news.":heading+".")},...top.slice(0,5).map((a,i)=>({t:a.title.replace(/[.\s]+$/," ").trim()+".",el:els[i],lang}))]);
+}
+function setBusy(b){busy=b;$("send").disabled=$("brief").disabled=b}
+const wait=()=>{talking(false,"Buscando…");return add("bot","<p>Sintonizando las fuentes…</p>")};
+function fail(el,msg){el.innerHTML=`<p>${esc(msg)}</p>`;talking(false);say([{t:msg}])}
+
+let feedRun=0;
+async function feed(){
+  const my=++feedRun;hush();const el=wait();
+  const lang=$("nlang").value||"es",place=$("country").selectedOptions[0].text;
+  const topicName=lang==="en"?({world:"World",technology:"Technology",business:"Business",science:"Science",culture:"Culture",sports:"Sports"}[topic]||"News"):TOPICS[topic][0].replace(/^\S+\s/,"");
+  const placeName=lang==="en"?({"España":"Spain","Todo el mundo":"Worldwide","Estados Unidos":"United States","Reino Unido":"United Kingdom","Francia":"France","Alemania":"Germany","Italia":"Italy","México":"Mexico","Argentina":"Argentina","Colombia":"Colombia","Chile":"Chile"}[place]||place):place;
+  const periodName=lang==="en"?({"1h":"1 hour","24h":"24 hours","7d":"7 days"}[span]||span):TIMES[span];
+  const title=`${topicName} · ${placeName} · ${periodName}`;
+  try{
+    const r=await news();if(my!==feedRun){el.remove();return}
+    if(!r.items.length)return fail(el,lang==="en"?"Try a wider period or Worldwide.":"Prueba con un periodo más amplio o con Todo el mundo.");
+    showNews(el,title,r.items,r.saved?"Te muestro los últimos titulares guardados.":"",r);talkIdle();
+  }catch(e){if(my!==feedRun){el.remove();return}fail(el,e.message)}
+}
+const talkIdle=()=>{if(!mouthT)$("state").textContent="Lista para contarte la actualidad"};
+
+async function ai(q,sources){
+  const lang=$("nlang").value||"es";
+  const messages=[...history.slice(-6),{role:"user",content:q}];
+  const articles=sources.slice(0,10).map(s=>({
+    title:s.title,
+    source:s.src,
+    published:s.date,
+    description:s.description,
+    url:s.url
+  }));
+  for(const model of MODELS){
+    try{
+      const d=await req(API+"/",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({model,lang,messages,articles,stream:false})
+      },40000);
+      const answer=String(d.choices?.[0]?.message?.content||"").trim();
+      if(answer){history.push({role:"user",content:q},{role:"assistant",content:answer});history=history.slice(-8);return answer}
+    }catch{}
+  }
+  return null;
+}
+const STOP=new Set("que como cual cuales donde cuando quien para por con sin sobre del las los una uno este esta estos hoy ahora ultimo ultima ultimas ultimos noticia noticias dame dime explicame explica cuentame resume resumen pasa pasando hay mas favor quiero saber actualidad kiki".split(" "));
+async function ask(q,given){
+  if(busy)return;setBusy(true);hush();feedRun++;add("me",esc(q));const el=wait();
+  try{
+    const n=norm(q);
+    if(!given&&/\b(el tiempo (en|hoy|manana)|que tiempo|llueve|lluvia|temperatura|nieva)\b/.test(n)){
+      const m=q.match(/\ben\s+([\p{L}][\p{L}\s-]+?)\s*[?.!]*$/u);return await showWeather(el,m?m[1]:$("city").value)}
+    let sources=given,saved=false;
+    if(!sources){
+      const words=q.replace(/[^\p{L}\p{N}\s]/gu," ").split(/\s+/).filter(w=>w.length>3&&!STOP.has(norm(w))).slice(0,4).join(" ");
+      const r=await news(words);sources=r.items.slice(0,8);saved=r.saved;
+    }
+    if(!sources.length)return fail(el,$("nlang").value==="en"?"Try different keywords or extend the period to 7 days.":"Prueba con otras palabras o amplía el periodo a 7 días.");
+    const text=await ai(q,sources);
+    if(!text)return showNews(el,"Esto es lo que he encontrado",sources,saved?"Titulares guardados.":"Mi redacción con IA descansa un momento; aquí tienes las fuentes.");
+    const lang=$("nlang").value||"es";
+    el.innerHTML=`<p>${esc(text).replace(/\*\*|#/g,"")}</p><p><small>${lang==="en"?"Sources used by Kiki:":"Fuentes utilizadas por Kiki:"}</small></p>${sources.slice(0,8).map((s,i)=>`<article class="news"><b>${i+1}</b><div><a href="${esc(safe(s.url))}" target="_blank" rel="noopener">${esc(s.title)}</a><small><strong>${esc(s.src)}</strong> · ${esc(publishedAt(s.date,lang))} · ${esc(when(s.date,lang))}</small>${s.description?`<p class="excerpt">${esc(s.description)}</p>`:""}<a class="original" href="${esc(safe(s.url))}" target="_blank" rel="noopener">${lang==="en"?"Read original ↗":"Leer noticia original ↗"}</a></div></article>`).join("")}`;
+    show(el);say([{t:text.replace(/[*#]|\[\d+\]/g,"")}]);talkIdle();
+  }catch(e){fail(el,e.message)}finally{setBusy(false)}
+}
+async function showWeather(el,city){
+  try{
+    const w=await weather(city.trim()||"Madrid");
+    if(!w)return fail(el,"Escribe el nombre de la ciudad de otra forma y lo miro.");
+    el.innerHTML=`<h3>${esc(w.now)}</h3><ul>${w.days.map(d=>`<li>${esc(d)}</li>`).join("")}</ul><p><a href="https://open-meteo.com/" target="_blank" rel="noopener">Datos de Open-Meteo</a></p>`;
+    say([{t:w.now},{t:"Para "+w.days[0]+"."}]);talkIdle();
+  }catch{fail(el,"El parte del tiempo tarda en llegar. Vuelve a probar en un momento.")}
+}
+async function briefing(){
+  if(busy)return;setBusy(true);hush();feedRun++;const el=wait();
+  try{
+    const [n,w]=await Promise.allSettled([news(),weather($("city").value)]);
+    if(n.status!=="fulfilled"||!n.value.items.length)return fail(el,"Los titulares tardan en llegar. Vuelve a probar en un momento.");
+    showNews(el,$("nlang").value==="en"?"Your daily briefing":"Tu resumen del día",n.value.items.slice(0,5),w.status==="fulfilled"&&w.value?w.value.now:"",n.value);
+    if(w.status==="fulfilled"&&w.value)say([{t:w.value.now},...lastSpeech]);
+    talkIdle();
+  }finally{setBusy(false)}
+}
+
+/* ── controles ── */
+function options(box,data,get,set){
+  $(box).innerHTML=Object.entries(data).map(([k,v])=>`<button type="button" class="opt" data-k="${k}" aria-pressed="${k===get}" title="Filtrar noticias: ${Array.isArray(v)?v[0]:v}">${Array.isArray(v)?v[0]:v}</button>`).join("");
+  $(box).onclick=e=>{const b=e.target.closest("button");if(!b)return;[...$(box).children].forEach(x=>x.setAttribute("aria-pressed",x===b));set(b.dataset.k);feed()};
+}
+options("topics",TOPICS,topic,k=>{topic=k;store.set("topic-v2",k)});
+options("times",TIMES,span,k=>{span=k;store.set("span",k)});
+for(const id of["country","nlang","city"]){const v=store.get(id,null);if(v!==null)$(id).value=v}
+$("country").onchange=e=>{store.set(e.target.id,e.target.value);feed()};
+$("nlang").onchange=e=>{store.set("nlang",e.target.value);history=[];lastItems=[];mem.clear();feed()};
+$("city").onchange=()=>{store.set("city",$("city").value);refreshWeather($("city").value)};
+$("city").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();refreshWeather($("city").value);$("city").blur()}};
+$("helpBtn").onclick=()=>{$("helpPanel").hidden=false;$("helpClose").focus()};
+$("helpClose").onclick=()=>{$("helpPanel").hidden=true;$("helpBtn").focus()};
+$("helpPanel").onclick=e=>{if(e.target===$("helpPanel"))$("helpPanel").hidden=true};
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("helpPanel").hidden){$("helpPanel").hidden=true;$("helpBtn").focus()}});
+$("locate").onclick=useLocation;
+$("brief").onclick=briefing;
+function voice(on){voiceOn=on;store.set("voz",on?"1":"0");$("vbtn").setAttribute("aria-pressed",on);$("vbtn").textContent=on?"🔊 Voz activada":"🔈 Activar voz"}
+voice(voiceOn);
+$("vbtn").onclick=()=>{voice(!voiceOn);voiceOn?say(lastSpeech):hush()};
+$("replay").onclick=()=>{voice(true);say(lastSpeech)};
+$("hush").onclick=()=>{
+  if(!synth||(!paused&&!synth.speaking))return;
+  paused=!paused;
+  if(paused){synth.pause();talking(false,"En pausa");$("hush").textContent="▶ Seguir"}else{synth.resume();talking(true);$("hush").textContent="⏸ Pausa"}
+};
+$("f").onsubmit=e=>{e.preventDefault();const q=$("q").value.trim();if(!q||busy)return;$("q").value="";ask(q)};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+if(!SR)$("mic").hidden=true;
+$("mic").onclick=()=>{if(rec){rec.abort();return}hush();rec=new SR();rec.lang=$("nlang").value==="en"?"en-GB":"es-ES";rec.interimResults=true;let final="";
+  rec.onresult=e=>{const t=[...e.results].map(r=>r[0].transcript).join("");$("q").value=t;if(e.results[e.results.length-1].isFinal)final=t};
+  rec.onerror=e=>{if(e.error==="not-allowed")$("q").placeholder="Activa el permiso del micrófono"};
+  rec.onend=()=>{rec=null;$("mic").classList.remove("on");talking(false);if(final&&!busy){$("q").value="";ask(final)}};
+  rec.start();$("mic").classList.add("on");$("state").textContent="Te escucho…"};
+const tick=()=>$("clock").textContent=new Date().toLocaleString("es-ES",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});tick();setInterval(tick,15000);
+refreshWeather($("city").value);setInterval(()=>refreshWeather($("city").value),30*60*1000);
+addEventListener("pagehide",()=>synth?.cancel());
+add("bot","<h3>¡Miau! Soy Kiki</h3><p>Elige tema, país y periodo, o pregúntame lo que quieras. Pulsa «Repetir» si tu navegador espera un toque antes de sonar.</p>");
+feed();
+</script>
+</body>
+</html>
