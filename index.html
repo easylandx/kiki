@@ -651,12 +651,21 @@ function talking(on,label){
 function hush(){run++;paused=false;$("hush").textContent=tr("pause");clearInterval(keep);synth?.cancel();talking(false);document.querySelectorAll(".news.now").forEach(e=>e.classList.remove("now"))}
 /* texto que se pronuncia: sin emojis ni símbolos de formato (la pantalla sigue mostrándolos) */
 const speakable=t=>String(t??"").replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}\uFE0F\u200D\u20E3\u{1F3FB}-\u{1F3FF}]/gu,"").replace(/[*#_`~]/g,"").replace(/\s+/g," ").trim();
+/* idioma de un texto sin etiqueta (p. ej. respuestas de la IA): cuenta palabras muy comunes */
+function textLang(t){
+  const words=String(t).toLowerCase().match(/[\p{L}']+/gu)||[];
+  const EN=/^(the|and|is|are|you|your|i|i'm|i'll|it|it's|of|to|in|for|with|that|this|what|how|can|will|my|hello|hi|sure|yes|english|me|we|have|be|do)$/;
+  const ES=/^(el|la|los|las|y|es|son|tú|tu|yo|de|que|en|para|con|por|una|un|qué|cómo|puedo|mi|hola|claro|sí|español|me|te|se|lo|soy|estoy)$/;
+  let en=0,es=(String(t).match(/[¿¡ñ]/g)||[]).length;
+  for(const w of words){if(EN.test(w))en++;if(ES.test(w))es++}
+  return en>es?"en":es>en?"es":$("nlang").value==="en"?"en":"es";
+}
 /* parts: [{t:texto, el:tarjeta, lang}] — se lee por frases para que la voz no se corte */
 function say(parts){
   hush();lastSpeech=parts;
   if(!voiceOn){$("caption").textContent=parts[0]?.t||"";return}
   if(!synth){$("state").textContent=tr("noaudio");return}
-  const my=run,queue=parts.flatMap(p=>(p.t.match(/[^.!?…]+[.!?…]*(\s|$)|.+$/g)||[p.t]).map(t=>({...p,t:t.trim()}))).filter(p=>speakable(p.t));
+  const my=run,queue=parts.map(p=>p.lang?p:{...p,lang:textLang(p.t)}).flatMap(p=>(p.t.match(/[^.!?…]+[.!?…]*(\s|$)|.+$/g)||[p.t]).map(t=>({...p,t:t.trim()}))).filter(p=>speakable(p.t));
   let i=0;
   const next=()=>{
     if(my!==run)return;
