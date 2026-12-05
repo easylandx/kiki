@@ -3,8 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Kiki · Tu gata de las noticias — EasyLandX</title>
-<meta name="description" content="Kiki, tu gata presentadora, te lee en voz alta las noticias del tema, país y periodo que elijas.">
+<title>Kiki</title>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://easylandx.github.io/kiki/">
+<meta property="og:title" content="Kiki · EasyLandX">
+<meta name="twitter:title" content="Kiki · EasyLandX">
+<meta property="og:image" content="https://easylandx.github.io/kiki/kiki-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://easylandx.github.io/kiki/kiki-og.png">
+<meta name="description" content="">
 <meta name="theme-color" content="#FF8A95">
 <link rel="manifest" href="kiki.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -240,7 +249,7 @@ footer a{color:var(--vio)}
 @media(max-width:900px){.lang-btn,.install-btn{font-size:10px;padding:3px 7px}.pwa-hint{font-size:11px;border-radius:14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 #digiClock{flex:none;background:#000;color:#ffd500;font:700 15px/1 ui-monospace,"Courier New",monospace;font-variant-numeric:tabular-nums;letter-spacing:1px;padding:6px 8px;border-radius:7px;text-decoration:none;text-shadow:0 0 6px #ffd50080}
-@media(min-width:1100px){header{position:relative}#digiClock{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}}
+@media(min-width:1100px){header{position:relative}.mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}}
 header #clock{font-size:13px;font-weight:700;color:#3a2233;background:#fff;border:1px solid #d9a9b8;border-radius:999px;padding:5px 10px;max-width:none;overflow:visible}
 header #helpBtn{flex:none;width:32px;height:32px;padding:0;display:grid;place-items:center;border-radius:50%;background:#ffb347;border:1px solid #d98a1f;color:#3a2206;font:800 18px/1 system-ui,sans-serif}
 header .weatherbar{background:#fff;border-color:#d9a9b8}
@@ -250,6 +259,14 @@ header #city{font-size:13px;font-weight:600;color:#3a2233}
 @media(max-width:600px){header .head-right{gap:4px}header .weatherbar{flex:1;min-width:0;gap:3px}header #city{flex:1;min-width:0;width:100%}}
 @media(max-width:340px){header #paperBtn{font-size:0;padding:4px 8px}header #paperBtn::before{content:"📰";font-size:14px}}
 @media(min-width:601px){header #city{width:84px;min-width:84px}}
+.mid{display:flex;align-items:center;gap:6px;flex:none}
+#waBtn{display:flex;align-items:center;gap:5px;background:#128c4a;color:#fff;text-decoration:none;font-weight:700;font-size:13px;line-height:1;padding:6px 10px;border-radius:999px}
+#waBtn svg{width:16px;height:16px;flex:none}
+@media(max-width:340px){.mid{gap:3px}header #digiClock{font-size:12px;letter-spacing:0;padding:5px 3px}#waBtn{padding:3px}#waBtn svg{width:14px;height:14px}.head-left{gap:3px}}
+#waBtn span{display:none}
+header #waBtn{box-sizing:border-box;width:32px;height:32px;padding:0;justify-content:center;flex:none}
+header #waBtn svg{width:19px;height:19px}
+@media(max-width:600px){header #waBtn{width:28px;height:28px}header #waBtn svg{width:17px;height:17px}}
 </style>
 </head>
 <body>
@@ -260,7 +277,9 @@ header #city{font-size:13px;font-weight:600;color:#3a2233}
     <button type="button" id="uiLang" class="lang-toggle" data-ui="es" title="Switch to English" aria-label="Switch to English"><span class="flag" data-l="es"><svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#AA151B"/><rect y="10" width="60" height="20" fill="#F1BF00"/></svg></span><span class="flag" data-l="en"><svg viewBox="0 0 60 40" aria-hidden="true"><clipPath id="ukc"><path d="M30 20h30v20zv20h-30zh-30v-20zv-20h30z"/></clipPath><rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" clip-path="url(#ukc)" stroke="#C8102E" stroke-width="5"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="13"/><path d="M30 0v40M0 20h60" stroke="#C8102E" stroke-width="8"/></svg></span></button>
     <button type="button" id="installBtn" class="install-btn" hidden title="Instalar Kiki como aplicación">⬇ Instalar app</button>
   </div>
-  <a id="digiClock" href="https://easylandx.github.io/time/" title="Abrir el reloj" aria-label="Reloj digital: abrir EasyLandX Time">--:--:--</a>
+  <div class="mid"><a id="digiClock" href="https://easylandx.github.io/time/" title="Abrir el reloj" aria-label="Reloj digital: abrir EasyLandX Time">--:--:--</a>
+<a id="waBtn" href="https://wa.me/?text=%C2%A1Miau%21%20%F0%9F%90%B1%20Te%20recomiendo%20Kiki%2C%20una%20gatita%20que%20te%20lee%20las%20noticias%20en%20voz%20alta%3A%20https%3A//easylandx.github.io/kiki/" target="_blank" rel="noopener" title="Recomendar Kiki por WhatsApp" aria-label="Recomendar Kiki por WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path d="M9 8.5c0 3.5 3 6.500 6.500 6.500"/></svg><span>WhatsApp</span></a>
+</div>
   <div class="head-right">
     <button type="button" id="paperBtn" class="paper-btn" title="Ver la portada de Kiki News con las noticias del chat" aria-haspopup="dialog">📰 Portada</button>
     <small id="clock"></small>
@@ -406,19 +425,19 @@ const I18N={
   wx1:"Escribe el nombre de la ciudad de otra forma y lo miro.",wx2:"El parte del tiempo tarda en llegar. Vuelve a probar en un momento.",omData:"Datos de Open-Meteo",forDay:"Para ",myloc:"Mi ubicación",
   welcome:"<h3>¡Miau! Soy Kiki</h3><p>Elige tema, país y periodo, o pregúntame lo que quieras. Pulsa «Repetir» si tu navegador espera un toque antes de sonar.</p>",
   ios:"Para instalar: pulsa <b>Compartir</b> ⎙ → <b>Añadir a pantalla de inicio</b>",langBtn:"EN",langTitle:"Switch to English",
-  title:"Kiki · Tu gata de las noticias — EasyLandX"},
+  title:"Kiki"},
  en:{idle:"Ready to tell you the news",speaking:"Speaking…",pause:"⏸ Pause",resume:"▶ Resume",paused:"Paused",vOn:"🔊 Voice on",vOff:"🔈 Turn voice on",
   cap:"Meow! Pick a topic and I'll read it to you aloud.",filter:"Filter news: ",noaudio:"This browser shows the text without audio",tapReplay:"Press “Replay” to hear me",
   tuning:"Tuning in to the sources…",searching:"Searching…",listening:"Listening…",micperm:"Allow microphone access",
   wx1:"Try writing the city name another way and I'll check.",wx2:"The weather report is slow to arrive. Try again in a moment.",omData:"Data from Open-Meteo",forDay:"For ",myloc:"My location",
   welcome:"<h3>Meow! I'm Kiki</h3><p>Pick a topic, country and period, or ask me anything. Press “Replay” if your browser waits for a tap before making sound.</p>",
   ios:"To install: tap <b>Share</b> ⎙ → <b>Add to Home Screen</b>",langBtn:"ES",langTitle:"Cambiar a español",
-  title:"Kiki · Your news cat — EasyLandX"}
+  title:"Kiki"}
 };
 const tr=k=>I18N[ui][k];
 const COUNTRY_EN={"":"Worldwide","EU":"🌍 Europe","AM":"🌎 Americas","AS":"🌏 Asia","AF":"🌍 Africa","OC":"🌏 Oceania","ES":"Spain","IE":"Ireland","NL":"Netherlands","GB":"United Kingdom","AR":"Argentina","BO":"Bolivia","CA":"Canada","CL":"Chile","CO":"Colombia","CR":"Costa Rica","EC":"Ecuador","US":"United States","MX":"Mexico","PA":"Panama","PY":"Paraguay","PE":"Peru","DO":"Dominican Republic","UY":"Uruguay","VE":"Venezuela","PH":"Philippines","IN":"India","JP":"Japan","SG":"Singapore","KE":"Kenya","NG":"Nigeria","ZA":"South Africa","AU":"Australia","NZ":"New Zealand"};
 const NLANG_EN={"es":"News in Spanish","en":"News in English"};
-const DESC_EN="Kiki, your cat news anchor, reads you the news aloud for the topic, country and period you choose.";
+const DESC_EN="";
 /* [selector, atributo|"text", texto en inglés] — el español se toma del propio HTML */
 const BIND=[
  ["#paperBtn","text","📰 Front page"],["#paperBtn","title","See the Kiki News front page with the stories from the chat"],
@@ -1059,6 +1078,9 @@ feed();
 </script>
 <script>
 (()=>{const el=document.getElementById("digiClock");const tick=()=>{el.textContent=new Date().toLocaleTimeString("es-ES",{hour12:false,hour:"2-digit",minute:"2-digit",second:"2-digit"});setTimeout(tick,1000-Date.now()%1000)};tick()})();
+</script>
+<script>
+document.getElementById("waBtn").addEventListener("click",e=>{const a=e.currentTarget,en=document.documentElement.lang.startsWith("en")||document.getElementById("uiLang").dataset.ui==="en";const mob=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);if(mob)a.removeAttribute("target");else a.target="_blank";a.href=(mob?"whatsapp://send?text=":"https://web.whatsapp.com/send?text=")+encodeURIComponent(en?'Meow! 🐱 You should try Kiki, a kitten that reads you the news out loud: https://easylandx.github.io/kiki/':'¡Miau! 🐱 Te recomiendo Kiki, una gatita que te lee las noticias en voz alta: https://easylandx.github.io/kiki/')});
 </script>
 </body>
 </html>
