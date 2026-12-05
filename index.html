@@ -566,18 +566,20 @@ function talking(on,label){
   if(on)mouthT=setInterval(()=>mouth(Math.random()<.18?1:2+Math.random()*10),110);else mouth(0);
 }
 function hush(){run++;paused=false;$("hush").textContent=tr("pause");clearInterval(keep);synth?.cancel();talking(false);document.querySelectorAll(".news.now").forEach(e=>e.classList.remove("now"))}
+/* texto que se pronuncia: sin emojis ni símbolos de formato (la pantalla sigue mostrándolos) */
+const speakable=t=>String(t??"").replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}\uFE0F\u200D\u20E3\u{1F3FB}-\u{1F3FF}]/gu,"").replace(/[*#_`~]/g,"").replace(/\s+/g," ").trim();
 /* parts: [{t:texto, el:tarjeta, lang}] — se lee por frases para que la voz no se corte */
 function say(parts){
   hush();lastSpeech=parts;
   if(!voiceOn){$("caption").textContent=parts[0]?.t||"";return}
   if(!synth){$("state").textContent=tr("noaudio");return}
-  const my=run,queue=parts.flatMap(p=>(p.t.match(/[^.!?…]+[.!?…]*(\s|$)|.+$/g)||[p.t]).map(t=>({...p,t:t.trim()}))).filter(p=>p.t);
+  const my=run,queue=parts.flatMap(p=>(p.t.match(/[^.!?…]+[.!?…]*(\s|$)|.+$/g)||[p.t]).map(t=>({...p,t:t.trim()}))).filter(p=>speakable(p.t));
   let i=0;
   const next=()=>{
     if(my!==run)return;
     document.querySelectorAll(".news.now").forEach(e=>e.classList.remove("now"));
     const p=queue[i++];if(!p){talking(false);return}
-    const u=new SpeechSynthesisUtterance(p.t),code=p.lang==="en"?"en-GB":"es-ES",vs=synth.getVoices();
+    const u=new SpeechSynthesisUtterance(speakable(p.t)),code=p.lang==="en"?"en-GB":"es-ES",vs=synth.getVoices();
     const same=vs.filter(v=>v.lang.replace("_","-")===code);
     const v=same.find(v=>/elvira|monica|mónica|helena|laura|female|google/i.test(v.name))||same[0]||vs.find(v=>v.lang.startsWith(code.slice(0,2)));
     u.lang=code;if(v)u.voice=v;u.rate=1.03;u.pitch=1.25;
