@@ -349,7 +349,7 @@ footer a{color:var(--vio)}
   <aside class="box">
     <div><h2>Tema</h2><div class="grid" id="topics"></div></div>
     <div><h2>País</h2>
-      <select id="country" title="Filtrar las noticias por país" aria-label="País"><option value="ES">España</option><option value="">Todo el mundo</option><option value="US">Estados Unidos</option><option value="GB">Reino Unido</option><option value="FR">Francia</option><option value="DE">Alemania</option><option value="IT">Italia</option><option value="MX">México</option><option value="AR">Argentina</option><option value="CO">Colombia</option><option value="CL">Chile</option><option value="PE">Perú</option><option value="VE">Venezuela</option><option value="UY">Uruguay</option><option value="EC">Ecuador</option><option value="AU">Australia</option><option value="CA">Canadá</option><option value="IE">Irlanda</option><option value="IN">India</option><option value="EU">🌍 Europa</option><option value="AM">🌎 América</option><option value="AS">🌏 Asia</option><option value="AF">🌍 África</option><option value="OC">🌏 Oceanía</option></select>
+      <select id="country" title="Filtrar las noticias por país" aria-label="País"><option value="">Todo el mundo</option><option value="EU">🌍 Europa</option><option value="AM">🌎 América</option><option value="AS">🌏 Asia</option><option value="AF">🌍 África</option><option value="OC">🌏 Oceanía</option><option value="DE">Alemania</option><option value="ES">España</option><option value="FR">Francia</option><option value="IE">Irlanda</option><option value="IT">Italia</option><option value="GB">Reino Unido</option><option value="AR">Argentina</option><option value="CA">Canadá</option><option value="CL">Chile</option><option value="CO">Colombia</option><option value="EC">Ecuador</option><option value="US">Estados Unidos</option><option value="MX">México</option><option value="PE">Perú</option><option value="UY">Uruguay</option><option value="VE">Venezuela</option><option value="IN">India</option><option value="AU">Australia</option></select>
       <select id="nlang" title="Elegir el idioma de las noticias" aria-label="Idioma de las noticias"><option value="es">Noticias en español</option><option value="en">Noticias en inglés</option></select>
     </div>
     <div><h2>Periodo</h2><div class="row" id="times"></div></div>
@@ -936,7 +936,7 @@ const renderOpts=()=>{
   options("times",TIMES,span,k=>{span=k;store.set("span",k)});
 };
 renderOpts();
-for(const id of["country","nlang","city"]){const v=store.get(id,null);if(v!==null)$(id).value=v}
+for(const id of["nlang","city"]){const v=store.get(id,null);if(v!==null)$(id).value=v}
 $("country").onchange=e=>{store.set(e.target.id,e.target.value);feed()};
 $("nlang").onchange=e=>{store.set("nlang",e.target.value);history=[];lastItems=[];mem.clear();feed()};
 $("city").onchange=()=>{store.set("city",$("city").value);refreshWeather($("city").value)};
@@ -989,7 +989,7 @@ function applyUi(l,fromToggle){
 $("uiLang").onclick=()=>{
   const l=ui==="en"?"es":"en";applyUi(l,true);
   $("nlang").value=l;store.set("nlang",l);
-  $("country").value=l==="en"?"":"ES";store.set("country",$("country").value);
+  $("country").value="";store.set("country","");
   history=[];lastItems=[];mem.clear();feed();
 };
 
