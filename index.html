@@ -263,7 +263,7 @@ const safe=u=>/^https?:\/\//i.test(u||"")?u:"#";
 const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function req(url,opt={},ms=15000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
-  try{const r=await fetch(url,{...opt,signal:c.signal}),j=await r.json().catch(()=>null);if(!r.ok||!j)throw new Error("HTTP "+r.status);return j}finally{clearTimeout(t)}}
+  try{const r=await fetch(url,{...opt,signal:c.signal}),j=await r.json().catch(()=>null);if(!r.ok||!j)throw new Error(j?.error?.message||j?.error||("HTTP "+r.status));return j}finally{clearTimeout(t)}}
 
 /* ── noticias: RSS y Atom a través del Worker de Kiki ── */
 const mem=new Map();
@@ -452,16 +452,17 @@ async function feed(){
 }
 const talkIdle=()=>{if(!mouthT)$("state").textContent="Lista para contarte la actualidad"};
 
+function isCurrentNewsQuestion(q){
+  const n=norm(q);
+  return /\b(noticia|noticias|actualidad|titulares|que paso|que ha pasado|que ocurre|que esta pasando|hoy|ayer|esta semana|ultim[oa]s?|reciente|actual|actualmente|ahora mismo|latest|news|headlines|what happened|what is happening|this week|today|yesterday|breaking|current president|presidente actual|quien gano|who won|resultado|resultados|elecciones|eleccion|guerra|conflicto|mercado|bolsa|precio actual)\b/.test(n);
+}
 async function ai(q,sources){
   const lang=$("nlang").value||"es";
   const messages=[...history.slice(-6),{role:"user",content:q}];
-  const articles=sources.slice(0,10).map(s=>({
-    title:s.title,
-    source:s.src,
-    published:s.date,
-    description:s.description,
-    url:s.url
+  const articles=(sources||[]).slice(0,10).map(s=>({
+    title:s.title,source:s.src,published:s.date,description:s.description,url:s.url
   }));
+  let lastError="Pollinations no ha devuelto una respuesta.";
   for(const model of MODELS){
     try{
       const d=await req(API+"/",{
@@ -470,10 +471,11 @@ async function ai(q,sources){
         body:JSON.stringify({model,lang,messages,articles,stream:false})
       },40000);
       const answer=String(d.choices?.[0]?.message?.content||"").trim();
-      if(answer){history.push({role:"user",content:q},{role:"assistant",content:answer});history=history.slice(-8);return answer}
-    }catch{}
+      if(answer){history.push({role:"user",content:q},{role:"assistant",content:answer});history=history.slice(-8);return {answer,error:""};}
+      lastError="Pollinations ha respondido, pero no ha enviado texto.";
+    }catch(e){lastError=e.message||lastError;}
   }
-  return null;
+  return {answer:"",error:lastError};
 }
 const STOP=new Set("que como cual cuales donde cuando quien para por con sin sobre del las los una uno este esta estos hoy ahora ultimo ultima ultimas ultimos noticia noticias dame dime explicame explica cuentame resume resumen pasa pasando hay mas favor quiero saber actualidad kiki".split(" "));
 async function ask(q,given){
@@ -482,19 +484,26 @@ async function ask(q,given){
     const n=norm(q);
     if(!given&&/\b(el tiempo (en|hoy|manana)|que tiempo|llueve|lluvia|temperatura|nieva)\b/.test(n)){
       const m=q.match(/\ben\s+([\p{L}][\p{L}\s-]+?)\s*[?.!]*$/u);return await showWeather(el,m?m[1]:$("city").value)}
-    let sources=given,saved=false;
-    if(!sources){
-      const words=q.replace(/[^\p{L}\p{N}\s]/gu," ").split(/\s+/).filter(w=>w.length>3&&!STOP.has(norm(w))).slice(0,4).join(" ");
-      const r=await news(words);sources=r.items.slice(0,8);saved=r.saved;
+    let sources=Array.isArray(given)?given:[],saved=false;
+    // La charla normal no depende de que haya noticias RSS coincidentes.
+    // Solo buscamos titulares cuando la pregunta trata claramente de actualidad.
+    if(!given&&isCurrentNewsQuestion(q)){
+      const words=q.replace(/[^\p{L}\p{N}\s]/gu," ").split(/\s+/).filter(w=>w.length>3&&!STOP.has(norm(w))).slice(0,5).join(" ");
+      try{const r=await news(words);sources=r.items.slice(0,8);saved=r.saved;}
+      catch(e){
+        // Un fallo RSS no debe impedir que Kiki conteste una pregunta general.
+        sources=[];
+      }
     }
-    if(!sources.length)return fail(el,$("nlang").value==="en"?"Try different keywords or extend the period to 7 days.":"Prueba con otras palabras o amplía el periodo a 7 días.");
-    const text=await ai(q,sources);
-    if(!text)return showNews(el,"Esto es lo que he encontrado",sources,saved?"Titulares guardados.":"Mi redacción con IA descansa un momento; aquí tienes las fuentes.");
-    const lang=$("nlang").value||"es";
-    el.innerHTML=`<p>${esc(text).replace(/\*\*|#/g,"")}</p><p><small>${lang==="en"?"Sources used by Kiki:":"Fuentes utilizadas por Kiki:"}</small></p>${sources.slice(0,8).map((s,i)=>`<article class="news"><b>${i+1}</b><div><a href="${esc(safe(s.url))}" target="_blank" rel="noopener">${esc(s.title)}</a><small><strong>${esc(s.src)}</strong> · ${esc(publishedAt(s.date,lang))} · ${esc(when(s.date,lang))}</small>${s.description?`<p class="excerpt">${esc(s.description)}</p>`:""}<a class="original" href="${esc(safe(s.url))}" target="_blank" rel="noopener">${lang==="en"?"Read original ↗":"Leer noticia original ↗"}</a></div></article>`).join("")}`;
+    const result=await ai(q,sources);
+    if(!result.answer)return fail(el,(langErrorPrefix())+result.error);
+    const text=result.answer,lang=$("nlang").value||"es";
+    const sourceHtml=sources.length?`<p><small>${lang==="en"?"Sources used by Kiki:":"Fuentes utilizadas por Kiki:"}</small></p>${sources.slice(0,8).map((s,i)=>`<article class="news"><b>${i+1}</b><div><a href="${esc(safe(s.url))}" target="_blank" rel="noopener">${esc(s.title)}</a><small><strong>${esc(s.src)}</strong> · ${esc(publishedAt(s.date,lang))} · ${esc(when(s.date,lang))}</small>${s.description?`<p class="excerpt">${esc(s.description)}</p>`:""}<a class="original" href="${esc(safe(s.url))}" target="_blank" rel="noopener">${lang==="en"?"Read original ↗":"Leer noticia original ↗"}</a></div></article>`).join("")}`:"";
+    el.innerHTML=`<p>${esc(text).replace(/\*\*|#/g,"")}</p>${sourceHtml}`;
     show(el);say([{t:text.replace(/[*#]|\[\d+\]/g,"")}]);talkIdle();
   }catch(e){fail(el,e.message)}finally{setBusy(false)}
 }
+function langErrorPrefix(){return $("nlang").value==="en"?"Kiki could not connect to Pollinations: ":"Kiki no ha podido conectar con Pollinations: ";}
 async function showWeather(el,city){
   try{
     const w=await weather(city.trim()||"Madrid");
