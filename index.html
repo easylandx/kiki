@@ -5,7 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kiki · Tu gata de las noticias — EasyLandX</title>
 <meta name="description" content="Kiki, tu gata presentadora, te lee en voz alta las noticias del tema, país y periodo que elijas.">
-<meta name="theme-color" content="#ffeef0">
+<meta name="theme-color" content="#FF8A95">
+<link rel="manifest" href="kiki.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kiki">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;800&family=Playfair+Display:wght@700;900&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#ffeef0;--card:#fffdf9;--ink:#3a2433;--dim:#826576;--vio:#b8325a;--coral:#ffb347;--mint:#d6f0cf;--line:#f5dadd}
@@ -193,12 +200,24 @@ footer a{color:var(--vio)}
  .head-right{flex-basis:100%;justify-content:space-between}
  header small{max-width:none}
 }
+/* PWA: instalar, idioma, ayuda iOS */
+.head-left{display:flex;align-items:center;gap:8px;min-width:0}
+.lang-btn,.install-btn{padding:4px 10px;font-size:12px;font-weight:600;border-radius:999px;white-space:nowrap}
+.lang-btn{background:var(--card)}
+.install-btn{background:var(--coral);border-color:var(--coral);color:#3a2206}
+.pwa-hint{flex:none;align-self:center;display:flex;align-items:center;gap:6px;max-width:100%;font-size:12px;line-height:1.35;color:var(--dim);background:#fff9f5;border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 12px}
+.pwa-hint button{border:0;background:transparent;padding:2px 7px;font-size:13px}
+@media(max-width:900px){.lang-btn,.install-btn{font-size:10px;padding:3px 7px}.pwa-hint{font-size:11px;border-radius:14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
 <header>
-  <div class="logo">🐾 Kiki<span>.</span></div>
+  <div class="head-left">
+    <div class="logo">🐾 Kiki<span>.</span></div>
+    <button type="button" id="installBtn" class="install-btn" hidden title="Instalar Kiki como aplicación">⬇ Instalar app</button>
+    <button type="button" id="uiLang" class="lang-btn" lang="en" title="Switch to English" aria-label="Switch to English">EN</button>
+  </div>
   <div class="head-right">
     <button type="button" id="paperBtn" class="paper-btn" title="Ver la portada de Kiki News con las noticias del chat" aria-haspopup="dialog">📰 Portada</button>
     <small id="clock"></small>
@@ -211,6 +230,7 @@ footer a{color:var(--vio)}
     </div>
   </div>
 </header>
+<div id="iosHint" class="pwa-hint" role="note" hidden><span id="iosHintText"></span><button type="button" id="iosHintClose" aria-label="Cerrar">✕</button></div>
 <div id="helpPanel" class="help-overlay" hidden>
   <section class="help-dialog" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
     <button type="button" id="helpClose" class="help-close" title="Cerrar la ayuda" aria-label="Cerrar">✕</button>
@@ -320,6 +340,68 @@ const TIMES={"1h":"1 hora","24h":"24 horas","7d":"7 días"};
 let topic=store.get("topic-v2","world"),span=store.get("span","24h"),voiceOn=store.get("voz","1")==="1",busy=false,lastItems=[],history=[];
 if(!TOPICS[topic])topic="world";if(!TIMES[span])span="24h";
 
+/* ── idioma de la interfaz (ES/EN) sin recargar ── */
+const TIMES_EN={"1h":"1 hour","24h":"24 hours","7d":"7 days"};
+let ui=store.get("ui",null)||store.get("nlang","es");if(ui!=="en")ui="es";
+const I18N={
+ es:{idle:"Lista para contarte la actualidad",speaking:"Hablando…",pause:"⏸ Pausa",resume:"▶ Seguir",paused:"En pausa",vOn:"🔊 Voz activada",vOff:"🔈 Activar voz",
+  cap:"¡Miau! Elige un tema y te lo leo en voz alta.",filter:"Filtrar noticias: ",noaudio:"Este navegador muestra el texto sin audio",tapReplay:"Pulsa «Repetir» para escucharme",
+  tuning:"Sintonizando las fuentes…",searching:"Buscando…",listening:"Te escucho…",micperm:"Activa el permiso del micrófono",
+  wx1:"Escribe el nombre de la ciudad de otra forma y lo miro.",wx2:"El parte del tiempo tarda en llegar. Vuelve a probar en un momento.",omData:"Datos de Open-Meteo",forDay:"Para ",myloc:"Mi ubicación",
+  welcome:"<h3>¡Miau! Soy Kiki</h3><p>Elige tema, país y periodo, o pregúntame lo que quieras. Pulsa «Repetir» si tu navegador espera un toque antes de sonar.</p>",
+  ios:"Para instalar: pulsa <b>Compartir</b> ⎙ → <b>Añadir a pantalla de inicio</b>",langBtn:"EN",langTitle:"Switch to English",
+  title:"Kiki · Tu gata de las noticias — EasyLandX"},
+ en:{idle:"Ready to tell you the news",speaking:"Speaking…",pause:"⏸ Pause",resume:"▶ Resume",paused:"Paused",vOn:"🔊 Voice on",vOff:"🔈 Turn voice on",
+  cap:"Meow! Pick a topic and I'll read it to you aloud.",filter:"Filter news: ",noaudio:"This browser shows the text without audio",tapReplay:"Press “Replay” to hear me",
+  tuning:"Tuning in to the sources…",searching:"Searching…",listening:"Listening…",micperm:"Allow microphone access",
+  wx1:"Try writing the city name another way and I'll check.",wx2:"The weather report is slow to arrive. Try again in a moment.",omData:"Data from Open-Meteo",forDay:"For ",myloc:"My location",
+  welcome:"<h3>Meow! I'm Kiki</h3><p>Pick a topic, country and period, or ask me anything. Press “Replay” if your browser waits for a tap before making sound.</p>",
+  ios:"To install: tap <b>Share</b> ⎙ → <b>Add to Home Screen</b>",langBtn:"ES",langTitle:"Cambiar a español",
+  title:"Kiki · Your news cat — EasyLandX"}
+};
+const tr=k=>I18N[ui][k];
+const COUNTRY_EN={"ES":"Spain","":"Worldwide","US":"United States","GB":"United Kingdom","FR":"France","DE":"Germany","IT":"Italy","MX":"Mexico","AR":"Argentina","CO":"Colombia","CL":"Chile"};
+const NLANG_EN={"es":"News in Spanish","en":"News in English"};
+const DESC_EN="Kiki, your cat news anchor, reads you the news aloud for the topic, country and period you choose.";
+/* [selector, atributo|"text", texto en inglés] — el español se toma del propio HTML */
+const BIND=[
+ ["#paperBtn","text","📰 Front page"],["#paperBtn","title","See the Kiki News front page with the stories from the chat"],
+ ["#helpBtn","title","How Kiki works"],["#helpBtn","aria-label","How Kiki works"],
+ [".weatherbar","aria-label","Current weather"],
+ ["#city","title","Type a town or city to check the weather"],["#city","aria-label","Place for the weather"],["#city","placeholder","Town or city"],
+ ["#locate","title","Use my location to check the nearby weather"],["#locate","aria-label","Use my location"],
+ ["#helpClose","title","Close help"],["#helpClose","aria-label","Close"],["#helpTitle","text","🐾 How Kiki works"],
+ [".help-note","text","Tip: tap or hover over the buttons to see a short explanation. Always check the information with the original outlet."],
+ ["#paperClose","title","Close the front page"],["#paperClose","aria-label","Close"],["#paperSave","title","Save the front page as a PNG image"],
+ ["#host","aria-label","Cat news anchor"],["#host .stage svg","aria-label","Kiki, the cat news anchor"],
+ ["#replay","text","↻ Replay"],["#replay","title","Listen to the last reading again"],["#vbtn","title","Turn reading aloud on or off"],["#hush","title","Pause the voice or continue reading"],
+ ["#q","title","Type a question about current events"],["#q","placeholder","Ask Kiki…"],["#q","aria-label","Your question"],
+ ["#mic","title","Dictate your question with the microphone"],["#mic","aria-label","Dictate by voice"],
+ ["#send","title","Send your question to Kiki"],["#send","text","Send"],
+ ["aside>div:nth-child(1) h2","text","Topic"],["aside>div:nth-child(2) h2","text","Country"],["aside>div:nth-child(3) h2","text","Period"],
+ ["#country","title","Filter the news by country"],["#country","aria-label","Country"],["#nlang","title","Choose the news language"],["#nlang","aria-label","News language"],
+ ["#brief","text","▶ My daily briefing"],["#brief","title","Listen to a summary of the news and the weather"],
+ ["footer span:last-child","text","News: BBC · DW · El País · France 24 · Euronews · CNN · The Guardian · NPR · Always check the original source"],
+ ["#installBtn","text","⬇ Install app"],["#installBtn","title","Install Kiki as an app"],["#iosHintClose","aria-label","Close"]
+].map(([sel,kind,en])=>{const el=document.querySelector(sel);return{el,kind,en,es:kind==="text"?el.textContent:el.getAttribute(kind)}});
+const HELP_EN=[
+ "<strong>Pick a topic</strong> to see news from World, Technology, Business, Science, Culture or Sports.",
+ "<strong>Choose country and language</strong> to set where the news comes from and which language it is in.",
+ "<strong>Choose the period</strong>: 1 hour, 24 hours or 7 days. Kiki will look for news from that interval.",
+ "<strong>Listen to Kiki</strong>: turn the voice on, replay the last reading or pause whenever you like.",
+ "<strong>Open each story</strong> with its headline or “Read original”. You will see the outlet, the date, how old it is and a short excerpt when available.",
+ "<strong>Ask Kiki</strong> by typing in the box below. You can also use the microphone to dictate.",
+ "<strong>Answers with news</strong>: Kiki sends Pollinations AI the headlines and RSS excerpts related to your question. The answer is based on those sources and shows below it the outlets, dates, available excerpts and original links.",
+ "<strong>Context and limits</strong>: Kiki can summarise and connect several stories, but that doesn't mean it has read the full articles. If the sources don't contain the answer, it should say so.",
+ "<strong>My daily briefing</strong> gathers the main headlines and the weather for your town. It doesn't need Pollinations to read them aloud.",
+ "<strong>Front page</strong>: press “📰 Front page” to see all the stories in the chat laid out by section like the Kiki News newspaper. With “📷 Save image” you save it as a PNG.",
+ "<strong>Weather</strong>: type a city or press 📍 to share your location. It is only used to check the weather."
+];
+const HELP_ES=[...document.querySelectorAll("#helpPanel li")].map(l=>l.innerHTML);
+const OPT_ES={};document.querySelectorAll("#country option,#nlang option").forEach(o=>OPT_ES[o.parentNode.id+"|"+o.value]=o.textContent);
+const META_ES=document.querySelector('meta[name="description"]').content;
+const lab=(box,k,v)=>{const s=Array.isArray(v)?v[0]:v;if(ui!=="en")return s;return box==="topics"?s.split(" ")[0]+" "+TOPICS_EN[k]:(TIMES_EN[k]||s)};
+
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safe=u=>/^https?:\/\//i.test(u||"")?u:"#";
 const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
@@ -419,16 +501,16 @@ const emptyNote=(r,lang)=>r.note||(lang==="en"?"No stories found. Try a wider pe
 const SKY=c=>c===0?"☀️":c<=3?"⛅":c<=48?"🌫️":c<=67?"🌧️":c<=77?"❄️":c<=86?"🌦️":"⛈️";
 async function weather(city,coords=null){
   let p;
-  if(coords){p={latitude:coords.latitude,longitude:coords.longitude,name:"Mi ubicación"}}
+  if(coords){p={latitude:coords.latitude,longitude:coords.longitude,name:tr("myloc")}}
   else{
-    const g=await req("https://geocoding-api.open-meteo.com/v1/search?count=1&language=es&name="+encodeURIComponent(city));
+    const g=await req("https://geocoding-api.open-meteo.com/v1/search?count=1&language="+ui+"&name="+encodeURIComponent(city));
     p=g.results?.[0];if(!p)return null;
   }
   const w=await req(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&current=temperature_2m,weather_code,cloud_cover&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=4`);
   const n=Math.round,d=w.daily,cloud=w.current.cloud_cover;
   return{place:p.name,temperature:n(w.current.temperature_2m),emoji:SKY(w.current.weather_code),cloud,
-    now:`En ${p.name} hay ahora ${n(w.current.temperature_2m)} grados, ${SKY(w.current.weather_code)} y ${cloud}% de nubosidad.`,
-    days:d.time.map((t,i)=>`${new Date(t+"T12:00").toLocaleDateString("es-ES",{weekday:"long",day:"numeric"})}: de ${n(d.temperature_2m_min[i])} a ${n(d.temperature_2m_max[i])} grados, ${SKY(d.weather_code[i])}, lluvia ${d.precipitation_probability_max[i]??0} %`)};
+    now:ui==="en"?`In ${p.name} it is ${n(w.current.temperature_2m)} degrees now, ${SKY(w.current.weather_code)} and ${cloud}% cloud cover.`:`En ${p.name} hay ahora ${n(w.current.temperature_2m)} grados, ${SKY(w.current.weather_code)} y ${cloud}% de nubosidad.`,
+    days:d.time.map((day,i)=>ui==="en"?`${new Date(day+"T12:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric"})}: from ${n(d.temperature_2m_min[i])} to ${n(d.temperature_2m_max[i])} degrees, ${SKY(d.weather_code[i])}, rain ${d.precipitation_probability_max[i]??0} %`:`${new Date(day+"T12:00").toLocaleDateString("es-ES",{weekday:"long",day:"numeric"})}: de ${n(d.temperature_2m_min[i])} a ${n(d.temperature_2m_max[i])} grados, ${SKY(d.weather_code[i])}, lluvia ${d.precipitation_probability_max[i]??0} %`)};
 }
 async function refreshWeather(city=$("city").value,coords=null){
   try{const w=await weather(city.trim()||"Madrid",coords);if(!w)return;
@@ -455,16 +537,16 @@ function mouth(open){
   [...$("bars").children].forEach(b=>b.style.height=(open?5+Math.random()*21:5)+"px");
 }
 function talking(on,label){
-  $("host").classList.toggle("talking",on);$("state").textContent=label||(on?"Hablando…":"Lista para contarte la actualidad");
+  $("host").classList.toggle("talking",on);$("state").textContent=label||(on?tr("speaking"):tr("idle"));
   clearInterval(mouthT);mouthT=null;
   if(on)mouthT=setInterval(()=>mouth(Math.random()<.18?1:2+Math.random()*10),110);else mouth(0);
 }
-function hush(){run++;paused=false;$("hush").textContent="⏸ Pausa";clearInterval(keep);synth?.cancel();talking(false);document.querySelectorAll(".news.now").forEach(e=>e.classList.remove("now"))}
+function hush(){run++;paused=false;$("hush").textContent=tr("pause");clearInterval(keep);synth?.cancel();talking(false);document.querySelectorAll(".news.now").forEach(e=>e.classList.remove("now"))}
 /* parts: [{t:texto, el:tarjeta, lang}] — se lee por frases para que la voz no se corte */
 function say(parts){
   hush();lastSpeech=parts;
   if(!voiceOn){$("caption").textContent=parts[0]?.t||"";return}
-  if(!synth){$("state").textContent="Este navegador muestra el texto sin audio";return}
+  if(!synth){$("state").textContent=tr("noaudio");return}
   const my=run,queue=parts.flatMap(p=>(p.t.match(/[^.!?…]+[.!?…]*(\s|$)|.+$/g)||[p.t]).map(t=>({...p,t:t.trim()}))).filter(p=>p.t);
   let i=0;
   const next=()=>{
@@ -478,7 +560,7 @@ function say(parts){
     u.onstart=()=>{if(my!==run)return;talking(true);$("caption").textContent=p.t;if(p.el){p.el.classList.add("now");show(p.el)}};
     u.onboundary=()=>{if(my===run)mouth(10)};
     u.onend=next;
-    u.onerror=e=>{if(my!==run)return;if(e.error==="not-allowed"){talking(false,"Pulsa «Repetir» para escucharme")}else next()};
+    u.onerror=e=>{if(my!==run)return;if(e.error==="not-allowed"){talking(false,tr("tapReplay"))}else next()};
     keep=u;synth.speak(u);
   };
   setTimeout(next,60);
@@ -505,7 +587,7 @@ function showNews(el,title,items,note,meta=null){
   say([{t:(lang==="en"?"Latest news.":heading+".")},...top.slice(0,5).map((a,i)=>({t:a.title.replace(/[.\s]+$/," ").trim()+".",el:els[i],lang}))]);
 }
 function setBusy(b){busy=b;$("send").disabled=$("brief").disabled=b}
-const wait=()=>{talking(false,"Buscando…");return add("bot","<p>Sintonizando las fuentes…</p>")};
+const wait=()=>{talking(false,tr("searching"));return add("bot",`<p>${tr("tuning")}</p>`)};
 function fail(el,msg){el.innerHTML=`<p>${esc(msg)}</p>`;talking(false);say([{t:msg}])}
 
 let feedRun=0;
@@ -522,7 +604,7 @@ async function feed(){
     showNews(el,title,r.items,savedNote(r,lang),r);talkIdle();
   }catch(e){if(my!==feedRun){el.remove();return}fail(el,e.message)}
 }
-const talkIdle=()=>{if(!mouthT)$("state").textContent="Lista para contarte la actualidad"};
+const talkIdle=()=>{if(!mouthT)$("state").textContent=tr("idle")};
 
 function isCurrentNewsQuestion(q){
   const n=norm(q);
@@ -579,10 +661,10 @@ function langErrorPrefix(){return $("nlang").value==="en"?"Kiki could not connec
 async function showWeather(el,city){
   try{
     const w=await weather(city.trim()||"Madrid");
-    if(!w)return fail(el,"Escribe el nombre de la ciudad de otra forma y lo miro.");
-    el.innerHTML=`<h3>${esc(w.now)}</h3><ul>${w.days.map(d=>`<li>${esc(d)}</li>`).join("")}</ul><p><a href="https://open-meteo.com/" target="_blank" rel="noopener">Datos de Open-Meteo</a></p>`;
-    say([{t:w.now},{t:"Para "+w.days[0]+"."}]);talkIdle();
-  }catch{fail(el,"El parte del tiempo tarda en llegar. Vuelve a probar en un momento.")}
+    if(!w)return fail(el,tr("wx1"));
+    el.innerHTML=`<h3>${esc(w.now)}</h3><ul>${w.days.map(d=>`<li>${esc(d)}</li>`).join("")}</ul><p><a href="https://open-meteo.com/" target="_blank" rel="noopener">${tr("omData")}</a></p>`;
+    say([{t:w.now,lang:ui},{t:tr("forDay")+w.days[0]+".",lang:ui}]);talkIdle();
+  }catch{fail(el,tr("wx2"))}
 }
 async function briefing(){
   if(busy)return;setBusy(true);hush();feedRun++;const el=wait();
@@ -592,7 +674,7 @@ async function briefing(){
     const lang=$("nlang").value||"es";
     if(!n.value.items.length)return fail(el,emptyNote(n.value,lang));
     showNews(el,$("nlang").value==="en"?"Your daily briefing":"Tu resumen del día",n.value.items.slice(0,5),[savedNote(n.value,lang),w.status==="fulfilled"&&w.value?w.value.now:""].filter(Boolean).join(" "),n.value);
-    if(w.status==="fulfilled"&&w.value)say([{t:w.value.now},...lastSpeech]);
+    if(w.status==="fulfilled"&&w.value)say([{t:w.value.now,lang:ui},...lastSpeech]);
     talkIdle();
   }finally{setBusy(false)}
 }
@@ -792,11 +874,14 @@ $("paperSave").onclick=savePaper;
 
 /* ── controles ── */
 function options(box,data,get,set){
-  $(box).innerHTML=Object.entries(data).map(([k,v])=>`<button type="button" class="opt" data-k="${k}" aria-pressed="${k===get}" title="Filtrar noticias: ${Array.isArray(v)?v[0]:v}">${Array.isArray(v)?v[0]:v}</button>`).join("");
+  $(box).innerHTML=Object.entries(data).map(([k,v])=>`<button type="button" class="opt" data-k="${k}" aria-pressed="${k===get}" title="${tr("filter")}${lab(box,k,v)}">${lab(box,k,v)}</button>`).join("");
   $(box).onclick=e=>{const b=e.target.closest("button");if(!b)return;[...$(box).children].forEach(x=>x.setAttribute("aria-pressed",x===b));set(b.dataset.k);feed()};
 }
-options("topics",TOPICS,topic,k=>{topic=k;store.set("topic-v2",k)});
-options("times",TIMES,span,k=>{span=k;store.set("span",k)});
+const renderOpts=()=>{
+  options("topics",TOPICS,topic,k=>{topic=k;store.set("topic-v2",k)});
+  options("times",TIMES,span,k=>{span=k;store.set("span",k)});
+};
+renderOpts();
 for(const id of["country","nlang","city"]){const v=store.get(id,null);if(v!==null)$(id).value=v}
 $("country").onchange=e=>{store.set(e.target.id,e.target.value);feed()};
 $("nlang").onchange=e=>{store.set("nlang",e.target.value);history=[];lastItems=[];mem.clear();feed()};
@@ -808,27 +893,66 @@ $("helpPanel").onclick=e=>{if(e.target===$("helpPanel"))$("helpPanel").hidden=tr
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("helpPanel").hidden){$("helpPanel").hidden=true;$("helpBtn").focus()}});
 $("locate").onclick=useLocation;
 $("brief").onclick=briefing;
-function voice(on){voiceOn=on;store.set("voz",on?"1":"0");$("vbtn").setAttribute("aria-pressed",on);$("vbtn").textContent=on?"🔊 Voz activada":"🔈 Activar voz"}
+function voice(on){voiceOn=on;store.set("voz",on?"1":"0");$("vbtn").setAttribute("aria-pressed",on);$("vbtn").textContent=on?tr("vOn"):tr("vOff")}
 voice(voiceOn);
 $("vbtn").onclick=()=>{voice(!voiceOn);voiceOn?say(lastSpeech):hush()};
 $("replay").onclick=()=>{voice(true);say(lastSpeech)};
 $("hush").onclick=()=>{
   if(!synth||(!paused&&!synth.speaking))return;
   paused=!paused;
-  if(paused){synth.pause();talking(false,"En pausa");$("hush").textContent="▶ Seguir"}else{synth.resume();talking(true);$("hush").textContent="⏸ Pausa"}
+  if(paused){synth.pause();talking(false,tr("paused"));$("hush").textContent=tr("resume")}else{synth.resume();talking(true);$("hush").textContent=tr("pause")}
 };
 $("f").onsubmit=e=>{e.preventDefault();const q=$("q").value.trim();if(!q||busy)return;$("q").value="";ask(q)};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
 if(!SR)$("mic").hidden=true;
 $("mic").onclick=()=>{if(rec){rec.abort();return}hush();rec=new SR();rec.lang=$("nlang").value==="en"?"en-GB":"es-ES";rec.interimResults=true;let final="";
   rec.onresult=e=>{const t=[...e.results].map(r=>r[0].transcript).join("");$("q").value=t;if(e.results[e.results.length-1].isFinal)final=t};
-  rec.onerror=e=>{if(e.error==="not-allowed")$("q").placeholder="Activa el permiso del micrófono"};
+  rec.onerror=e=>{if(e.error==="not-allowed")$("q").placeholder=tr("micperm")};
   rec.onend=()=>{rec=null;$("mic").classList.remove("on");talking(false);if(final&&!busy){$("q").value="";ask(final)}};
-  rec.start();$("mic").classList.add("on");$("state").textContent="Te escucho…"};
-const tick=()=>$("clock").textContent=new Date().toLocaleString("es-ES",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});tick();setInterval(tick,15000);
+  rec.start();$("mic").classList.add("on");$("state").textContent=tr("listening")};
+const tick=()=>$("clock").textContent=new Date().toLocaleString(ui==="en"?"en-GB":"es-ES",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});tick();setInterval(tick,15000);
 refreshWeather($("city").value);setInterval(()=>refreshWeather($("city").value),30*60*1000);
 addEventListener("pagehide",()=>synth?.cancel());
-add("bot","<h3>¡Miau! Soy Kiki</h3><p>Elige tema, país y periodo, o pregúntame lo que quieras. Pulsa «Repetir» si tu navegador espera un toque antes de sonar.</p>");
+/* ── aplicar idioma de la interfaz ── */
+function applyUi(l,fromToggle){
+  ui=l==="en"?"en":"es";store.set("ui",ui);const en=ui==="en";
+  document.documentElement.lang=en?"en-GB":"es-ES";
+  document.title=tr("title");
+  document.querySelector('meta[name="description"]').content=en?DESC_EN:META_ES;
+  BIND.forEach(b=>{const v=en?b.en:b.es;if(b.kind==="text")b.el.textContent=v;else b.el.setAttribute(b.kind,v)});
+  document.querySelectorAll("#helpPanel li").forEach((li,i)=>li.innerHTML=(en?HELP_EN:HELP_ES)[i]??li.innerHTML);
+  document.querySelectorAll("#country option").forEach(o=>o.textContent=en?COUNTRY_EN[o.value]??o.textContent:OPT_ES["country|"+o.value]);
+  document.querySelectorAll("#nlang option").forEach(o=>o.textContent=en?NLANG_EN[o.value]:OPT_ES["nlang|"+o.value]);
+  renderOpts();voice(voiceOn);
+  $("hush").textContent=paused?tr("resume"):tr("pause");
+  [["state","idle"],["caption","cap"]].forEach(([id,k])=>{const el=$(id);if([I18N.es[k],I18N.en[k]].includes(el.textContent))el.textContent=tr(k)});
+  $("uiLang").textContent=tr("langBtn");$("uiLang").title=tr("langTitle");$("uiLang").setAttribute("aria-label",tr("langTitle"));$("uiLang").lang=en?"es":"en";
+  $("iosHintText").innerHTML=tr("ios");
+  tick();
+  if(fromToggle&&![I18N.es.myloc,I18N.en.myloc].includes($("city").value))refreshWeather($("city").value);
+}
+$("uiLang").onclick=()=>{
+  const l=ui==="en"?"es":"en";applyUi(l,true);
+  if($("nlang").value!==l){$("nlang").value=l;$("nlang").dispatchEvent(new Event("change"))}
+};
+
+/* ── PWA: service worker, botón Instalar y ayuda para iOS ── */
+if("serviceWorker" in navigator){navigator.serviceWorker.register("./kiki-sw.js").catch(()=>{})}
+let installEvt=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;$("installBtn").hidden=false});
+$("installBtn").onclick=async()=>{
+  if(!installEvt)return;
+  installEvt.prompt();try{await installEvt.userChoice}catch{}
+  installEvt=null;$("installBtn").hidden=true;
+};
+addEventListener("appinstalled",()=>{installEvt=null;$("installBtn").hidden=true;$("iosHint").hidden=true});
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const standalone=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+if(isIOS&&!standalone&&store.get("iosHintOff","0")!=="1")$("iosHint").hidden=false;
+$("iosHintClose").onclick=()=>{$("iosHint").hidden=true;store.set("iosHintOff","1")};
+
+applyUi(ui);
+add("bot",tr("welcome"));
 feed();
 </script>
 </body>
