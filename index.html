@@ -102,6 +102,8 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:280px minmax(0,1fr) 
 .feed-meta strong{color:var(--ink)}
 .news img{width:76px;height:64px;object-fit:cover;border-radius:12px;flex:none}
 .mini{font-size:12px;padding:3px 10px;border-radius:99px;margin-right:4px}
+.mini.wa{display:inline-flex;align-items:center;gap:4px;background:#128c4a;border-color:#128c4a;color:#fff;font-weight:600}
+.mini.wa:hover{background:#0e7a40;border-color:#0e7a40}
 form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
 form input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:12px 15px}
 .actions{display:flex;gap:8px}
@@ -560,14 +562,15 @@ function cleanBase(list){
     description:String(a.description||"").trim().slice(0,400)
   }));
 }
-async function news(q=""){
+async function news(q="",ov={}){
   const p={
-    topic,
-    timespan:span,
+    topic:ov.topic||topic,
+    timespan:ov.span||span,
     limit:"35",
-    lang:$("nlang").value||"es"
+    lang:ov.lang||$("nlang").value||"es"
   };
-  if($("country").value)p.country=$("country").value;
+  const ctry=ov.country!==undefined?ov.country:$("country").value;
+  if(ctry)p.country=ctry;
   if(q)p.q=q;
 
   const key=new URLSearchParams(p).toString();
@@ -688,19 +691,70 @@ function say(parts){
 /* desplaza solo el chat, sin mover la página */
 function show(el){const l=$("log");l.scrollTo({top:l.scrollTop+el.getBoundingClientRect().top-l.getBoundingClientRect().top-12,behavior:"smooth"})}
 function add(cls,html){const d=document.createElement("div");d.className=cls;d.innerHTML=html;$("log").appendChild(d);show(d);return d}
+/* ── compartir una noticia por WhatsApp ── */
+const WA_ICO='<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" style="flex:none"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5"/></svg>';
+const KIKI_URL="https://easylandx.github.io/kiki/";
+/* identificador corto de una noticia: hash FNV-1a de su URL */
+function fnv(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
+function packStory(a){
+  const o={t:a.title,u:a.url,s:a.src,d:a.date||"",x:(a.description||"").slice(0,220)};
+  if(/^https:/.test(a.image||"")&&a.image.length<180)o.i=a.image;
+  const bytes=new TextEncoder().encode(JSON.stringify(o));let bin="";bytes.forEach(c=>bin+=String.fromCharCode(c));
+  return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function unpackStory(s){
+  try{
+    const b=s.replace(/-/g,"+").replace(/_/g,"/"),bin=atob(b+"=".repeat((4-b.length%4)%4));
+    const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0))));
+    if(!o.t||!/^https?:\/\//i.test(o.u||""))return null;
+    return {title:String(o.t),url:o.u,src:String(o.s||"News source"),date:o.d||"",description:String(o.x||""),image:o.i||"",topic:"world"};
+  }catch{return null}
+}
+function shareNews(a,lang){
+  const en=lang==="en";
+  let ex=String(a.description||"").replace(/\s+/g," ").trim();
+  if(ex.length>200){ex=ex.slice(0,200).replace(/\s+\S*$/,"").replace(/[.,;:\s]+$/,"")+"…"}
+  const text=(en?"Meow! 🐱 Kiki, a kitten who reads you the news out loud, shares this story with you:":"¡Miau! 🐱 Kiki, una gatita que te lee las noticias en voz alta, te comparte esta noticia:")
+    +"\n"+KIKI_URL
+    +"\n\n*"+a.title+"*"
+    +(ex?"\n\n"+ex:"")
+    +"\n\n"+(en?"Read on ":"Leer en ")+a.src+": "+a.url;
+  sendWA(text);
+}
+function sendWA(text){
+  const mob=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const url=(mob?"whatsapp://send?text=":"https://web.whatsapp.com/send?text=")+encodeURIComponent(text);
+  if(mob)location.href=url;else window.open(url,"_blank","noopener");
+}
+const waIntro=en=>(en?"Meow! 🐱 Kiki, a kitten who reads you the news out loud, shares this with you:":"¡Miau! 🐱 Kiki, una gatita que te lee las noticias en voz alta, te comparte esto:")+"\n"+KIKI_URL;
+function storyBlock(a,en){
+  let ex=String(a.description||"").replace(/\s+/g," ").trim();
+  if(ex.length>200){ex=ex.slice(0,200).replace(/\s+\S*$/,"").replace(/[.,;:\s]+$/,"")+"…"}
+  return "*"+a.title+"*"+(ex?"\n"+ex:"")+"\n"+(en?"Read on ":"Leer en ")+a.src+": "+a.url;
+}
+/* compartir lo que dice Kiki: presentación + enlace, su texto y, si lo hay, titular+extracto+enlace de las noticias */
+function shareAnswer(text,sources,lang){
+  const en=lang==="en",clean=String(text).replace(/\*\*|[#*]|\[\d+\]/g,"").replace(/[ \t]+\n/g,"\n").trim();
+  const parts=[waIntro(en),clean,...(sources||[]).slice(0,3).map(a=>storyBlock(a,en))];
+  sendWA(parts.join("\n\n"));
+}
+const waBtn=(lang,attr)=>`<button type="button" class="mini wa" ${attr} title="${lang==="en"?"Share this on WhatsApp":"Compartir esto por WhatsApp"}">${WA_ICO}${lang==="en"?"Share":"Compartir"}</button>`;
 function cards(items,lang="es"){
   const readLabel=lang==="en"?"🔊 Read aloud":"🔊 Léemela";
   const explainLabel=lang==="en"?"💬 Explain":"💬 Explícamela";
-  return items.map((a,i)=>`<article class="news" data-topic="${esc(a.topic||topic)}"><b>${i+1}</b><div><a href="${esc(safe(a.url))}" target="_blank" rel="noopener">${esc(a.title)}</a><small><strong>${esc(a.src)}</strong> · ${esc(publishedAt(a.date,lang))} · ${esc(when(a.date,lang))}</small>${a.description?`<p class="excerpt">${esc(a.description)}</p>`:""}<a class="original" href="${esc(safe(a.url))}" target="_blank" rel="noopener">${lang==="en"?"Read original ↗":"Leer noticia original ↗"}</a><br><button type="button" class="mini" title="Escuchar esta noticia en voz alta" data-read="${i}">${readLabel}</button><button type="button" class="mini" title="Pedir a Kiki una explicación de esta noticia" data-more="${i}">${explainLabel}</button></div>${/^https:/.test(a.image||"")?`<img src="${esc(a.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</article>`).join("")
+  const shareLabel=lang==="en"?"Share":"Compartir";
+  return items.map((a,i)=>`<article class="news" data-topic="${esc(a.topic||topic)}"><b>${i+1}</b><div><a href="${esc(safe(a.url))}" target="_blank" rel="noopener">${esc(a.title)}</a><small><strong>${esc(a.src)}</strong> · ${esc(publishedAt(a.date,lang))} · ${esc(when(a.date,lang))}</small>${a.description?`<p class="excerpt">${esc(a.description)}</p>`:""}<a class="original" href="${esc(safe(a.url))}" target="_blank" rel="noopener">${lang==="en"?"Read original ↗":"Leer noticia original ↗"}</a><br><button type="button" class="mini" title="Escuchar esta noticia en voz alta" data-read="${i}">${readLabel}</button><button type="button" class="mini" title="Pedir a Kiki una explicación de esta noticia" data-more="${i}">${explainLabel}</button><button type="button" class="mini wa" title="${lang==="en"?"Share this story on WhatsApp":"Compartir esta noticia por WhatsApp"}" data-share="${i}">${WA_ICO}${shareLabel}</button></div>${/^https:/.test(a.image||"")?`<img src="${esc(a.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</article>`).join("")
 }
-function showNews(el,title,items,note,meta=null){
+function showNews(el,title,items,note,meta=null,quiet=false){
   const lang=$("nlang").value||"es",top=items.slice(0,35);lastItems=top;
   const heading=lang==="en"&&title==="Tu resumen del día"?"Your daily briefing":title;
   el.innerHTML=`<h3>${esc(heading)}</h3>${feedMeta(meta,lang)}${note?`<p>${esc(note)}</p>`:""}${cards(top,lang)}`;
   el.onclick=e=>{const b=e.target.closest("button");if(!b)return;
     if(b.dataset.read!==undefined){const a=top[b.dataset.read];voice(true);say([{t:lang==="en"?`${a.title}. Published by ${a.src}.`:`${a.title}. Publicado por ${a.src}.`,el:b.closest(".news"),lang}])}
+    if(b.dataset.share!==undefined){shareNews(top[b.dataset.share],lang)}
     if(b.dataset.more!==undefined){const a=top[b.dataset.more];ask(lang==="en"?"Explain this story: "+a.title:"Explícame esta noticia: "+a.title,[a])}};
   show(el);
+  if(quiet)return;
   const els=el.querySelectorAll(".news");
   say([{t:(lang==="en"?"Latest news.":heading+".")},...top.map((a,i)=>({t:a.title.replace(/[.\s]+$/," ").trim()+".",el:els[i],lang}))]);
 }
@@ -771,7 +825,8 @@ async function ask(q,given){
     if(!result.answer)return fail(el,(langErrorPrefix())+result.error);
     const text=result.answer,lang=$("nlang").value||"es";
     const sourceHtml=sources.length?`<p><small>${lang==="en"?"Sources used by Kiki:":"Fuentes utilizadas por Kiki:"}</small></p>${sources.slice(0,8).map((s,i)=>`<article class="news" data-topic="${esc(s.topic||topic)}"><b>${i+1}</b><div><a href="${esc(safe(s.url))}" target="_blank" rel="noopener">${esc(s.title)}</a><small><strong>${esc(s.src)}</strong> · ${esc(publishedAt(s.date,lang))} · ${esc(when(s.date,lang))}</small>${s.description?`<p class="excerpt">${esc(s.description)}</p>`:""}<a class="original" href="${esc(safe(s.url))}" target="_blank" rel="noopener">${lang==="en"?"Read original ↗":"Leer noticia original ↗"}</a></div></article>`).join("")}`:"";
-    el.innerHTML=`${warning?`<p class="feed-meta">${esc(warning)}</p>`:""}<p>${esc(text).replace(/\*\*|#/g,"")}</p>${sourceHtml}`;
+    el.innerHTML=`${warning?`<p class="feed-meta">${esc(warning)}</p>`:""}<p>${esc(text).replace(/\*\*|#/g,"")}</p><p>${waBtn(lang,"data-shareans")}</p>${sourceHtml}`;
+    el.querySelector("[data-shareans]").onclick=()=>shareAnswer(text,sources,lang);
     show(el);say([{t:text.replace(/[*#]|\[\d+\]/g,"")}]);talkIdle();
   }catch(e){fail(el,e.message)}finally{setBusy(false)}
 }
@@ -780,7 +835,8 @@ async function showWeather(el,city){
   try{
     const w=await weather(city.trim()||"Madrid");
     if(!w)return fail(el,tr("wx1"));
-    el.innerHTML=`<h3>${esc(w.now)}</h3><ul>${w.days.map(d=>`<li>${esc(d)}</li>`).join("")}</ul><p><a href="https://open-meteo.com/" target="_blank" rel="noopener">${tr("omData")}</a></p>`;
+    el.innerHTML=`<h3>${esc(w.now)}</h3><ul>${w.days.map(d=>`<li>${esc(d)}</li>`).join("")}</ul><p>${waBtn(ui,"data-shareans")}</p><p><a href="https://open-meteo.com/" target="_blank" rel="noopener">${tr("omData")}</a></p>`;
+    el.querySelector("[data-shareans]").onclick=()=>shareAnswer([w.now,...w.days].join("\n"),[],ui);
     say([{t:w.now,lang:ui},{t:tr("forDay")+w.days[0]+".",lang:ui}]);talkIdle();
   }catch{fail(el,tr("wx2"))}
 }
@@ -1083,6 +1139,26 @@ $("iosHintClose").onclick=()=>{$("iosHint").hidden=true;store.set("iosHintOff","
 
 applyUi(ui);
 add("bot",tr("welcome"));
+{
+  const qs=new URLSearchParams(location.search),sp=qs.get("s"),sn=qs.get("n"),shared=sp&&unpackStory(sp);
+  const title=ui==="en"?"Shared story":"Noticia compartida";
+  if(shared){
+    showNews(add("bot",""),title,[shared],"",null,true);
+  }else if(sn){
+    const ov={topic:TOPICS[qs.get("t")]?qs.get("t"):"world",country:qs.get("c")||"",lang:qs.get("l")==="en"?"en":"es",span:TIMES[qs.get("p")]?qs.get("p"):"24h"};
+    const el=add("bot",`<p>${tr("tuning")}</p>`);
+    (async()=>{
+      for(const sp2 of [...new Set([ov.span,"7d"])]){
+        try{
+          const r=await news("",{...ov,span:sp2}),a=r.items.find(x=>fnv(x.url)===sn);
+          if(a){showNews(el,title,[a],"",null,true);return}
+        }catch{}
+      }
+      el.innerHTML=`<p>${ui==="en"?"That story is no longer in Kiki’s list. Here are the latest ones instead.":"Esa noticia ya no está en la lista de Kiki. Aquí tienes las últimas."}</p>`;
+    })();
+  }
+  if(sp||sn){try{window.history.replaceState(null,"",location.pathname)}catch{}}
+}
 feed();
 </script>
 <script>
