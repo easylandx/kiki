@@ -323,6 +323,7 @@ header #waBtn svg{width:19px;height:19px}
       <p class="fine" data-en="Headlines, excerpts and images belong to their outlets and every story links to the original. Always check the information at the source.">Los titulares, extractos e imágenes pertenecen a sus medios y cada noticia enlaza con el original. Contrasta siempre la información en la fuente.</p>
       <p class="fine" data-en="🌦️ Weather: data from &lt;a href=&quot;https://open-meteo.com/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Open-Meteo&lt;/a&gt;. 🤖 Chat answers: &lt;a href=&quot;https://pollinations.ai/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Pollinations AI&lt;/a&gt;.">🌦️ El tiempo: datos de <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>. 🤖 Respuestas de chat: <a href="https://pollinations.ai/" target="_blank" rel="noopener">Pollinations AI</a>.</p>
     </div>
+    <p style="margin-top:14px"><button type="button" id="connBtn">🔗 Conectar Pollinations</button></p>
     <p class="help-note">Consejo: pulsa o mantén el cursor sobre los botones para ver una pequeña explicación. Gracias por pasar un rato conmigo, aquí tienes siempre un lugar tranquilo 🧡</p>
   </section>
 </div>
@@ -408,7 +409,7 @@ header #waBtn svg{width:19px;height:19px}
 <script>
 "use strict";
 const API="https://news.paniaguai.workers.dev"; // Worker Cloudflare: RSS/Atom bilingüe + filtros + Wikipedia + Pollinations AI
-const MODELS=["openai/gpt-5.4-nano","openai"];
+const PK="pk_XRCBCxa40MbfZWwy"; // App Key pública de Pollinations: solo para conectar la cuenta del visitante, nunca como Bearer
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{return localStorage.getItem("kiki-"+k)??d}catch{return d}},set(k,v){try{localStorage.setItem("kiki-"+k,v)}catch{}}};
 const TOPICS={world:["🌍 Mundo",""],technology:["💻 Tecnología","(technology OR tecnologia)"],business:["📈 Economía","(economy OR economia)"],science:["🔬 Ciencia","(science OR ciencia)"],culture:["🎭 Cultura","(culture OR cultura)"],sports:["⚽ Deportes","(sports OR deportes)"]};
@@ -486,7 +487,7 @@ const safe=u=>/^https?:\/\//i.test(u||"")?u:"#";
 const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function req(url,opt={},ms=15000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
-  try{const r=await fetch(url,{...opt,signal:c.signal}),j=await r.json().catch(()=>null);if(!r.ok||!j)throw new Error(j?.error?.message||j?.error||("HTTP "+r.status));return j}finally{clearTimeout(t)}}
+  try{const r=await fetch(url,{...opt,signal:c.signal}),j=await r.json().catch(()=>null);if(!r.ok||!j)throw Object.assign(new Error(j?.error?.message||j?.error||("HTTP "+r.status)),{status:r.status});return j}finally{clearTimeout(t)}}
 
 /* ── noticias: RSS y Atom a través del Worker de Kiki ── */
 const mem=new Map();
@@ -779,30 +780,96 @@ async function feed(){
 }
 const talkIdle=()=>{if(!mouthT)$("state").textContent=tr("idle")};
 
+/* ── Pollinations: cada visitante conecta su propia cuenta (OAuth con PKCE) ── */
+const CONN={
+ es:{need:"Para responderte con IA necesito que conectes tu cuenta de Pollinations. Las noticias, el resumen y el tiempo funcionan sin ella.",
+  go:"🔗 Conectar Pollinations",off:"Desconectar Pollinations",note:"El uso se descuenta de tu saldo (Pollen). La conexión se guarda en este navegador.",
+  ok:"¡Miau! Tu cuenta de Pollinations ya está conectada.",no:"No se ha podido conectar tu cuenta de Pollinations. Inténtalo otra vez.",bye:"Cuenta de Pollinations desconectada de este navegador.",
+  e402:"Tu saldo de Pollinations (Pollen) o el límite que autorizaste se ha agotado.",e429:"Demasiadas preguntas seguidas. Prueba de nuevo en un momento."},
+ en:{need:"To answer you with AI I need you to connect your Pollinations account. News, the summary and the weather work without it.",
+  go:"🔗 Connect Pollinations",off:"Disconnect Pollinations",note:"Usage comes out of your own balance (Pollen). The connection is saved in this browser.",
+  ok:"Meow! Your Pollinations account is connected.",no:"Your Pollinations account could not be connected. Please try again.",bye:"Pollinations account disconnected from this browser.",
+  e402:"Your Pollinations balance (Pollen), or the limit you approved, has run out.",e429:"Too many questions in a row. Try again in a moment."}
+};
+const REDIRECT=location.origin+location.pathname.replace(/index\.html$/,"");
+const temp={get(){try{return JSON.parse(sessionStorage.getItem("kiki-oauth"))}catch{return null}},set(v){try{v?sessionStorage.setItem("kiki-oauth",JSON.stringify(v)):sessionStorage.removeItem("kiki-oauth")}catch{}}};
+let memKey="",pending=null;
+function userKey(){
+  const k=store.get("sk","")||memKey,exp=Number(store.get("sk-exp","0"));
+  if(k&&exp&&Date.now()>exp){dropKey();return ""}
+  return k;
+}
+function saveKey(k,secs){memKey=k;store.set("sk",k);store.set("sk-exp",secs?String(Date.now()+secs*1000):"0");connUi()}
+function dropKey(){memKey="";store.set("sk","");store.set("sk-exp","0");connUi()}
+const b64url=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const rand=()=>b64url(crypto.getRandomValues(new Uint8Array(32)));
+async function connect(){
+  try{
+    const verifier=rand(),state=rand();
+    const challenge=b64url(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier)));
+    temp.set({verifier,state,pending});
+    location.assign("https://enter.pollinations.ai/authorize?"+new URLSearchParams({response_type:"code",client_id:PK,redirect_uri:REDIRECT,state,code_challenge:challenge,code_challenge_method:"S256"}));
+  }catch{add("bot",`<p>${esc(CONN[ui].no)}</p>`)}
+}
+function askConnect(el){
+  el.innerHTML=`<p data-conn="need"></p><p><button type="button" class="go" data-conn="go" data-connect></button></p><p><small data-conn="note"></small></p>`;
+  el.querySelector("[data-connect]").onclick=connect;
+  connUi();show(el);talking(false);say([{t:CONN[ui].need,lang:ui}]);talkIdle();
+}
+function connUi(){
+  document.querySelectorAll("[data-conn]").forEach(e=>e.textContent=CONN[ui][e.dataset.conn]);
+  const b=$("connBtn");if(b)b.textContent=CONN[ui][userKey()?"off":"go"];
+}
+/* vuelta desde Pollinations: ?code=…&state=… */
+async function finishConnect(ready){
+  const qs=new URLSearchParams(location.search),saved=temp.get();
+  if(!saved||qs.get("state")!==saved.state)return;
+  temp.set(null);
+  try{window.history.replaceState(null,"",location.pathname)}catch{}
+  let ok=false;
+  try{
+    const code=qs.get("code");
+    if(code){
+      const d=await req("https://enter.pollinations.ai/api/oauth/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},
+        body:new URLSearchParams({grant_type:"authorization_code",code,client_id:PK,redirect_uri:REDIRECT,code_verifier:saved.verifier})},20000);
+      if(String(d.access_token||"").startsWith("sk_")){saveKey(d.access_token,d.expires_in);ok=true}
+    }
+  }catch{}
+  await ready;
+  add("bot",`<p data-conn="${ok?"ok":"no"}"></p>`);connUi();
+  if(ok&&saved.pending)ask(saved.pending.q,saved.pending.given);
+}
+
 function isCurrentNewsQuestion(q){
   const n=norm(q);
   return /\b(noticia|noticias|actualidad|titulares|que paso|que ha pasado|que ocurre|que esta pasando|hoy|ayer|esta semana|ultim[oa]s?|reciente|actual|actualmente|ahora mismo|latest|news|headlines|what happened|what is happening|this week|today|yesterday|breaking|current president|presidente actual|quien gano|who won|resultado|resultados|elecciones|eleccion|guerra|conflicto|mercado|bolsa|precio actual)\b/.test(n);
 }
+function chatContext(sources){
+  const lines=["Today: "+new Date().toISOString().slice(0,10),
+    "Country filter: "+$("country").selectedOptions[0].text.replace(/^[^\p{L}]+/u,""),
+    "Weather bar: "+$("city").value+" "+$("weatherNow").textContent];
+  (sources||[]).slice(0,8).forEach((s,i)=>lines.push(`[${i+1}] ${s.title} | ${s.src||""} | ${s.date||""} | ${String(s.description||"").slice(0,300)}`));
+  if(!sources?.length)lines.push("No headlines attached to this question.");
+  return lines.join("\n");
+}
 async function ai(q,sources){
   const lang=$("nlang").value||"es";
   const messages=[...history.slice(-6),{role:"user",content:q}];
-  const articles=(sources||[]).slice(0,10).map(s=>({
-    title:s.title,source:s.src,published:s.date,description:s.description,url:s.url
-  }));
-  let lastError="Pollinations no ha devuelto una respuesta.";
-  for(const model of MODELS){
-    try{
-      const d=await req(API+"/",{
-        method:"POST",
-        headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({model,lang,messages,articles,stream:false})
-      },40000);
-      const answer=String(d.choices?.[0]?.message?.content||"").trim();
-      if(answer){history.push({role:"user",content:q},{role:"assistant",content:answer});history=history.slice(-8);return {answer,error:""};}
-      lastError="Pollinations ha respondido, pero no ha enviado texto.";
-    }catch(e){lastError=e.message||lastError;}
+  try{
+    const d=await req(API+"/chat",{
+      method:"POST",
+      headers:{"Content-Type":"application/json",Authorization:"Bearer "+userKey()},
+      body:JSON.stringify({messages,context:chatContext(sources),lang})
+    },65000);
+    const answer=String(d.reply||"").trim();
+    if(!answer)return {answer:"",error:lang==="en"?"Pollinations replied without any text.":"Pollinations ha respondido, pero no ha enviado texto."};
+    history.push({role:"user",content:q},{role:"assistant",content:answer});history=history.slice(-8);
+    return {answer,error:""};
+  }catch(e){
+    if(e.status===401){dropKey();return {answer:"",error:"",auth:true}}
+    const known=CONN[lang==="en"?"en":"es"]["e"+e.status];
+    return {answer:"",error:known||e.message};
   }
-  return {answer:"",error:lastError};
 }
 const STOP=new Set("que como cual cuales donde cuando quien para por con sin sobre del las los una uno este esta estos hoy ahora ultimo ultima ultimas ultimos noticia noticias dame dime explicame explica cuentame resume resumen pasa pasando hay mas favor quiero saber actualidad kiki de la el en un y o al lo le se su me te mi tu es son fue ha han va si no ya the an of in on is are to for and what about news latest tell today".split(" "));
 async function ask(q,given){
@@ -811,6 +878,8 @@ async function ask(q,given){
     const n=norm(q);
     if(!given&&/\b(el tiempo (en|hoy|manana)|que tiempo|llueve|lluvia|temperatura|nieva)\b/.test(n)){
       const m=q.match(/\ben\s+([\p{L}][\p{L}\s-]+?)\s*[?.!]*$/u);return await showWeather(el,m?m[1]:$("city").value)}
+    const need=()=>{pending={q,given:Array.isArray(given)?given:null};askConnect(el)};
+    if(!userKey())return need();
     let sources=Array.isArray(given)?given:[],warning="";
     // La charla normal no depende de que haya noticias RSS coincidentes.
     // Solo buscamos titulares cuando la pregunta trata claramente de actualidad.
@@ -823,6 +892,7 @@ async function ask(q,given){
       }
     }
     const result=await ai(q,sources);
+    if(result.auth)return need();
     if(!result.answer)return fail(el,(langErrorPrefix())+result.error);
     const text=result.answer,lang=$("nlang").value||"es";
     const sourceHtml=sources.length?`<p><small>${lang==="en"?"Sources used by Kiki:":"Fuentes utilizadas por Kiki:"}</small></p>${sources.slice(0,8).map((s,i)=>`<article class="news" data-topic="${esc(s.topic||topic)}"><b>${i+1}</b><div><a href="${esc(safe(s.url))}" target="_blank" rel="noopener">${esc(s.title)}</a><small><strong>${esc(s.src)}</strong> · ${esc(publishedAt(s.date,lang))} · ${esc(when(s.date,lang))}</small>${s.description?`<p class="excerpt">${esc(s.description)}</p>`:""}<a class="original" href="${esc(safe(s.url))}" target="_blank" rel="noopener">${lang==="en"?"Read original ↗":"Leer noticia original ↗"}</a></div></article>`).join("")}`:"";
@@ -1068,6 +1138,10 @@ $("helpPanel").onclick=e=>{if(e.target===$("helpPanel"))$("helpPanel").hidden=tr
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("helpPanel").hidden){$("helpPanel").hidden=true;$("helpBtn").focus()}});
 $("locate").onclick=useLocation;
 $("brief").onclick=briefing;
+$("connBtn").onclick=()=>{
+  if(userKey()){dropKey();$("helpPanel").hidden=true;add("bot",`<p data-conn="bye"></p>`);connUi()}
+  else{pending=null;connect()}
+};
 function voice(on){voiceOn=on;store.set("voz",on?"1":"0");$("vbtn").setAttribute("aria-pressed",on);$("vbtn").textContent=on?tr("vOn"):tr("vOff")}
 voice(voiceOn);
 $("vbtn").onclick=()=>{voice(!voiceOn);voiceOn?say(lastSpeech):hush()};
@@ -1168,6 +1242,7 @@ function applyUi(l,fromToggle){
   $("uiLang").dataset.ui=ui;$("uiLang").title=tr("langTitle");$("uiLang").setAttribute("aria-label",tr("langTitle"));
   $("iosHintText").innerHTML=tr("ios");
   calmUi();
+  connUi();
   tick();
   if(fromToggle&&![I18N.es.myloc,I18N.en.myloc].includes($("city").value))refreshWeather($("city").value);
 }
@@ -1215,7 +1290,7 @@ add("bot",tr("welcome"));
   }
   if(sp||sn){try{window.history.replaceState(null,"",location.pathname)}catch{}}
 }
-feed();
+finishConnect(feed());
 </script>
 <script>
 (()=>{const el=document.getElementById("digiClock");const tick=()=>{el.textContent=new Date().toLocaleTimeString("es-ES",{hour12:false,hour:"2-digit",minute:"2-digit",second:"2-digit"});setTimeout(tick,1000-Date.now()%1000)};tick()})();
